@@ -954,7 +954,7 @@ float siteTerrace=texture2D(fourTerraceMap,terraceUV).r*fourTerraceMode,siteWork
 // the fill spills over the dunes with an irregular but fairly sharp edge
 float siteEdgeN=.6*sandRegionNoise(vSandPosition.xz/60.0+vec2(9.1,2.2))+.4*sandRegionNoise(vSandPosition.xz/17.0);
 float siteFill=clamp(max(smoothstep(.30,.62,siteCls.r+(siteEdgeN-.5)*.35),max(siteTerrace,siteWorking)),0.0,1.0);
-float siteSabkha=smoothstep(.25,.75,siteCls.g+(siteEdgeN-.5)*.3)*(1.0-siteFill);
+float siteSabkha=smoothstep(.15,.85,siteCls.g+(siteEdgeN-.5)*.3)*(1.0-siteFill);
 vec3 siteW=pow(abs(sandBaseN),vec3(4.0));siteW/=max(dot(siteW,vec3(1.0)),1e-5);
 // 0 below ~8 degrees, 1 from ~20 degrees: the designed fill faces are 18-23 degrees
 float siteSteep=1.0-smoothstep(.935,.99,abs(sandBaseN.y));
@@ -976,8 +976,9 @@ float siteRegion=.6*sandRegionNoise(vSandPosition.xz/180.0+vec2(4.2,1.3))+.4*san
 vec3 siteDune=mix(${siteLin('#9c6f52')},${siteLin('#b07f5e')},siteRegion);
 vec3 siteFillC=mix(${siteLin('#a08572')},${siteLin('#b3937b')},siteRegion);
 float siteMottle=.55*sandRegionNoise(vSandPosition.xz/55.0+vec2(1.7,6.1))+.45*sandRegionNoise(vSandPosition.xz/13.0+vec2(4.4,.3));
-vec3 siteSab=mix(${siteLin('#a59c91')},${siteLin('#8f8579')},siteMottle);
-siteSab=mix(siteSab,siteDune,.18*smoothstep(.55,.85,siteRegion));
+// warm, sand-tinted flats: close to the dunes in tone, set apart by lightness and mottling
+vec3 siteSab=mix(${siteLin('#b29d89')},${siteLin('#a28d79')},siteMottle);
+siteSab=mix(siteSab,siteDune,.30+.20*smoothstep(.45,.85,siteRegion));
 vec3 sitePhoto=mix(siteDune,siteFillC,siteFill);
 sitePhoto=mix(sitePhoto,siteSab,siteSabkha);
 sitePhoto*=1.0+(siteStreak-.5)*mix(.12,.40,siteFill)*siteSteep;
