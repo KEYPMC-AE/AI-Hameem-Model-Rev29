@@ -156,6 +156,117 @@
 #fillVolumeSummary .fillVolumeUnit{font-size:11px}
 @media(max-width:500px){#fillVolumeSummary{left:10px;bottom:10px;width:calc(100vw - 20px)}#fillVolumeSummary td{font-size:11px!important;padding:6px 2px!important}}
 #fillVolumeSummary[hidden],#fillVolumeSummary tr[hidden]{display:none!important}
+
+/* ================= Control panel v2 — grouped by task, glass surface ================= */
+#ui{
+  --p-bg:rgba(23,17,11,.76);--p-surface:rgba(255,236,210,.045);--p-surface-2:rgba(255,236,210,.085);
+  --p-sunken:rgba(0,0,0,.28);--p-line:rgba(255,222,180,.13);--p-line-2:rgba(255,222,180,.24);
+  --p-text:#f4ede3;--p-muted:#b9ab97;--p-accent:#e3a65a;--p-accent-2:#f3c58a;--p-ink:#1d140b;--p-focus:#ffd9a0;
+  --p-r:8px;--p-r-lg:14px;
+  top:12px;right:12px;padding:0;display:flex;flex-direction:column;
+  width:320px!important;min-width:0!important;max-width:calc(100vw - 24px)!important;max-height:calc(100vh - 24px);overflow:hidden!important;
+  background:var(--p-bg);color:var(--p-text);font-size:13px;line-height:1.5;
+  border:1px solid var(--p-line);border-radius:var(--p-r-lg);
+  box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,240,220,.06);
+  -webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);
+}
+#ui.collapsed{width:auto!important;padding:0}
+#ui #uiHead{padding:10px 12px;border-bottom:1px solid var(--p-line);gap:10px;flex:none}
+#ui.collapsed #uiHead{border-bottom:0;padding:6px 6px 6px 12px}
+#ui #uiHead h1{font-size:15px;font-weight:700;color:var(--p-accent-2);letter-spacing:.1px;line-height:1.3}
+#ui #uiToggle{width:32px;height:32px;min-height:32px;padding:0;border-radius:9px;display:flex;align-items:center;justify-content:center}
+#ui #uiContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:rgba(255,222,180,.25) transparent}
+#ui #uiContent::-webkit-scrollbar{width:8px}
+#ui #uiContent::-webkit-scrollbar-thumb{background:rgba(255,222,180,.22);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+
+/* base controls */
+#ui button,#ui select{font:inherit;font-size:12.5px;line-height:1.3;color:var(--p-text);background:var(--p-surface);border:1px solid var(--p-line);border-radius:var(--p-r);min-height:34px;padding:6px 10px;cursor:pointer;box-sizing:border-box;transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s}
+#ui button:hover{background:var(--p-surface-2);border-color:var(--p-line-2)}
+#ui button:active{transform:translateY(.5px)}
+#ui button[aria-pressed="true"],#ui button.active{background:var(--p-accent);border-color:var(--p-accent);color:var(--p-ink);font-weight:700}
+#ui button:focus-visible,#ui select:focus-visible,#ui summary:focus-visible,#ui input:focus-visible{outline:2px solid var(--p-focus);outline-offset:2px}
+#ui select{width:100%;background-color:var(--p-sunken)}
+#ui .vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+#ui .btnIcon{width:14px;height:14px;flex:none}
+
+/* quick strip: surface, stats, presentation */
+#ui .uiQuick{display:flex;flex-direction:column;gap:8px}
+#ui #infoBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#ui #infoBody .row{display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:6px 10px;background:var(--p-surface);border:1px solid var(--p-line);border-radius:var(--p-r)}
+#ui #infoBody .label{font-size:11px;color:var(--p-muted)}
+#ui #infoBody .row>span:last-child{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+#ui #presentationActions{display:grid;grid-template-columns:1.15fr 1fr;gap:6px;margin:0}
+#ui #presentationActions button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#ui #presentStart{background:linear-gradient(180deg,#eab168,#d4924a);border-color:#eab168;color:var(--p-ink);font-weight:700}
+#ui #presentStart:hover{filter:brightness(1.07)}
+
+/* segmented groups */
+#ui .seg{display:grid;gap:3px;padding:3px;margin:0;background:var(--p-sunken);border:1px solid var(--p-line);border-radius:10px}
+#ui .seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ui .seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#ui .seg>button{min-width:0;min-height:34px;padding:5px 4px;background:transparent;border-color:transparent;border-radius:7px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#ui .seg>button:hover{background:var(--p-surface-2);border-color:transparent}
+#ui .seg>button[aria-pressed="true"],#ui .seg>button.active{background:var(--p-accent);border-color:var(--p-accent);color:var(--p-ink);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+#ui .modeBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px!important;line-height:1.2}
+#ui .segMain{font-weight:700}
+#ui .segSub{font-size:10.5px;font-weight:500;opacity:.78;font-variant-numeric:tabular-nums}
+
+/* collapsible sections */
+#ui .uiSec{margin:0;background:var(--p-surface);border:1px solid var(--p-line);border-radius:12px}
+#ui .uiSec>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:42px;padding:8px 12px;box-sizing:border-box;cursor:pointer;font-weight:700;font-size:13px;color:var(--p-text);border-radius:12px;user-select:none;transition:background-color .15s}
+#ui .uiSec>summary::-webkit-details-marker{display:none}
+#ui .uiSec>summary::after{content:"";flex:none;margin-inline-start:auto;width:7px;height:7px;border-left:2px solid var(--p-muted);border-bottom:2px solid var(--p-muted);transform:translateY(-2px) rotate(-45deg);transition:transform .2s}
+#ui .uiSec[open]>summary::after{transform:translateY(2px) rotate(135deg)}
+#ui .uiSec>summary:hover{background:var(--p-surface-2)}
+#ui .uiSec[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+#ui .secIcon{width:17px;height:17px;flex:none;fill:none;stroke:var(--p-accent-2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#ui .secBadge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--p-accent);color:var(--p-ink);font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+#ui .secBadge:empty{display:none}
+#ui .secBody{display:flex;flex-direction:column;gap:8px;padding:4px 12px 12px}
+#ui .fieldLabel{display:block;font-size:11.5px;font-weight:600;color:var(--p-muted);margin:2px 0 -2px}
+#ui .hint{margin:0;font-size:11.5px;line-height:1.55;color:var(--p-muted)}
+#ui .status{font-size:11.5px;color:var(--p-accent-2)}
+#ui .status.muted{color:var(--p-muted)}
+#ui .status:empty{display:none}
+#ui .divider{height:1px;background:var(--p-line);margin:2px 0}
+#ui .subGroup,#ui #routeTourPanel,#ui #routeVideoControls,#ui #realisticSettings:not([hidden]){display:flex;flex-direction:column;gap:8px}
+#ui #routeVideoControls{margin:2px 0 0;padding:0;border:0}
+
+/* switches: native checkboxes keep their semantics and keyboard behaviour */
+#ui .chkRow{display:flex;align-items:center;justify-content:flex-start;gap:5px;margin:0;min-height:34px;font-size:12.5px;cursor:pointer}
+#ui .chkRow input[type=checkbox]{order:2;flex:none;margin-inline-start:auto!important;-webkit-appearance:none;appearance:none;position:relative;width:34px;height:20px;margin:0;border-radius:999px;background:rgba(255,236,210,.16);border:1px solid var(--p-line-2);cursor:pointer;transition:background-color .18s,border-color .18s}
+#ui .chkRow input[type=checkbox]::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#e9dfd1;box-shadow:0 1px 2px rgba(0,0,0,.4);transition:transform .18s}
+#ui .chkRow input[type=checkbox]:checked{background:var(--p-accent);border-color:var(--p-accent)}
+#ui .chkRow input[type=checkbox]:checked::after{transform:translateX(-14px);background:#fff8ee}
+#ui #equipFamilies{display:flex;flex-direction:column;gap:2px;padding-inline-start:10px;border-inline-start:2px solid var(--p-line)}
+#ui #equipFamilies:empty{display:none}
+#ui .chkRow .label{font-size:11.5px;color:var(--p-muted);font-variant-numeric:tabular-nums}
+
+/* toggle buttons drawn as switch rows */
+#ui .switchRow,#ui .switchRow.active,#ui .switchRow[aria-pressed="true"],#ui .switchRow:hover{display:flex;align-items:center;justify-content:flex-start;gap:5px;width:100%;min-height:34px;padding:0;background:transparent;border:0;color:var(--p-text);font-weight:400;text-align:start;box-shadow:none}
+#ui .switchRow::after{content:"";flex:none;margin-inline-start:auto;width:34px;height:20px;box-sizing:border-box;border-radius:999px;border:1px solid var(--p-line-2);background:radial-gradient(circle at calc(100% - 9px) 50%,#e9dfd1 6.5px,transparent 7.5px) rgba(255,236,210,.16);transition:background-color .18s}
+#ui .switchRow[aria-pressed="true"]::after{border-color:var(--p-accent);background:radial-gradient(circle at 9px 50%,#fff8ee 6.5px,transparent 7.5px) var(--p-accent)}
+
+/* grids */
+#ui #controls,#ui .btnRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+#ui .chipGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#ui #routeTourButtons{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+#ui .chipGrid>button{min-width:0;min-height:30px;padding:4px 6px;font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ui #snapshotAction{display:grid;grid-template-columns:84px 1fr;gap:6px}
+#ui #snapshotAction #captureStatus{grid-column:1/-1}
+#ui #saveView{font-weight:700}
+#ui #comparisonReportAction{margin:0;padding:0;border:0}
+#ui #comparisonReportAction #btnReport{width:100%;padding:6px 10px;background:var(--p-surface);border:1px solid var(--p-line-2);color:var(--p-text);border-radius:var(--p-r)}
+#ui #comparisonReportAction #btnReport:hover{background:var(--p-surface-2)}
+
+@media (pointer:coarse){#ui button,#ui select,#ui .chkRow,#ui .switchRow,#ui .uiSec>summary{min-height:44px}#ui .chipGrid>button{min-height:40px}#ui #uiToggle{width:44px;height:44px;min-height:44px}}
+@media (max-width:820px){#ui{top:10px;right:10px;width:min(320px,calc(100vw - 20px))!important;max-height:calc(100vh - 20px)}}
+@media (prefers-reduced-motion:reduce){#ui *,#ui *::after{transition:none!important}}
+/* keep the bottom-left readouts clear of the open panel on mid-width screens */
+@media (min-width:601px) and (max-width:1120px){
+ body:has(#ui:not(.collapsed)) #fillVolumeSummary{width:min(440px,calc(100vw - 362px))!important}
+ body:has(#ui:not(.collapsed)) #optionNameBar,body:has(#ui:not(.collapsed)) #stageFillCards{max-width:calc(100vw - 362px)!important;box-sizing:border-box}
+}
 </style>
 </head>
 
@@ -194,41 +305,110 @@
     </button>
   </div>
   <div id="uiContent">
-  <div id="presentationActions"><button id="presentStart">ابدأ العرض</button><button id="presentCompare" aria-pressed="false">مقارنة بستارة</button></div><div id="modeRow">
-    <button class="modeBtn active" id="modeCurrent" data-mode="current">الحالي<br>26/11/2026</button>
-    <button class="modeBtn" id="modeExisting" data-mode="existing">القديم<br>01/08/2026</button>
-    <button class="modeBtn" id="modeDiff" data-mode="diff">أعمال الدفان المنفذة</button>
+  <div class="uiQuick">
+    <div id="modeRow" class="seg seg3" role="group" aria-label="سطح الموقع">
+      <button class="modeBtn active" id="modeCurrent" data-mode="current"><span class="segMain">الحالي</span><span class="segSub">26/11/2026</span></button>
+      <button class="modeBtn" id="modeExisting" data-mode="existing"><span class="segMain">القديم</span><span class="segSub">01/08/2026</span></button>
+      <button class="modeBtn" id="modeDiff" data-mode="diff"><span class="segMain">أعمال الدفان</span><span class="segSub">المنفذة</span></button>
+    </div>
+    <div id="infoBody"></div>
+    <div id="presentationActions"><button id="presentStart"><svg class="btnIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>ابدأ العرض</button><button id="presentCompare" aria-pressed="false">مقارنة بستارة</button></div>
   </div>
 
-  <div id="infoBody"></div>
+  <details class="uiSec" id="secProposals" open>
+    <summary><svg class="secIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.5 9.5 9l4 6 2.5-3.5 5 8z"/></svg><span>حدود الدفان المقترحة</span><span class="secBadge" aria-hidden="true"></span></summary>
+    <div class="secBody">
+      <div class="fieldLabel">ميل الرامب <bdi dir="ltr">18°</bdi></div>
+      <div class="seg seg3" role="group" aria-label="حدود الدفان 18 درجة"><button type="button" id="boundaryToggle2" aria-pressed="false"><span class="vh">حدود </span><bdi>600</bdi></button><button type="button" id="boundaryToggle1" aria-pressed="false"><span class="vh">حدود </span><bdi>700</bdi></button><button type="button" id="boundaryToggle0" aria-pressed="false"><span class="vh">حدود </span><bdi>1000</bdi></button></div>
+      <div class="fieldLabel">ميل الرامب <bdi dir="ltr">23°</bdi></div>
+      <div class="seg seg3" role="group" aria-label="حدود الدفان 23 درجة"><button type="button" id="boundaryToggle3" aria-pressed="false"><span class="vh">حدود </span><bdi>600</bdi></button><button type="button" id="boundaryToggle4" aria-pressed="false"><span class="vh">حدود </span><bdi>700</bdi></button><button type="button" id="boundaryToggle5" aria-pressed="false"><span class="vh">حدود </span><bdi>1000</bdi></button></div>
+      <div id="plus600Status" class="status" role="status"></div>
+    </div>
+  </details>
 
-  <h2>حدود الدفان لزاوية ميل الرامب <bdi dir="ltr">18°</bdi></h2><div class="backfillAngleRow" role="group" aria-label="حدود الدفان 18 درجة"><button type="button" id="boundaryToggle2" class="boundaryToggle" aria-pressed="false" style="--boundary-color:#5a321b"><span class="boundarySwatch"></span><span>حدود <bdi>600</bdi></span></button><button type="button" id="boundaryToggle1" class="boundaryToggle" aria-pressed="false" style="--boundary-color:#5a321b"><span class="boundarySwatch"></span><span>حدود <bdi>700</bdi></span></button><button type="button" id="boundaryToggle0" class="boundaryToggle" aria-pressed="false" style="--boundary-color:#5a321b"><span class="boundarySwatch"></span><span>حدود <bdi>1000</bdi></span></button></div>
-<h2>حدود الدفان لزاوية ميل الرامب <bdi dir="ltr">23°</bdi></h2><div class="backfillAngleRow" role="group" aria-label="حدود الدفان 23 درجة"><button type="button" id="boundaryToggle3" class="boundaryToggle" aria-pressed="false" style="--boundary-color:#5a321b"><span class="boundarySwatch"></span><span>حدود <bdi>600</bdi></span></button><button type="button" id="boundaryToggle4" class="boundaryToggle" aria-pressed="false" style="--boundary-color:#5a321b"><span class="boundarySwatch"></span><span>حدود <bdi>700</bdi></span></button><button type="button" id="boundaryToggle5" class="boundaryToggle" aria-pressed="false" style="--boundary-color:#5a321b"><span class="boundarySwatch"></span><span>حدود <bdi>1000</bdi></span></button></div>
+  <details class="uiSec" id="secOptions">
+    <summary><svg class="secIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>خيارات القمة <bdi dir="ltr">300×300</bdi></span><span class="secBadge" aria-hidden="true"></span></summary>
+    <div class="secBody">
+      <div id="topOptionsControls" class="seg seg3" role="group" aria-label="خيارات القمة 300×300"><button type="button" id="top300Toggle" aria-pressed="false" dir="ltr">Option 1</button><button type="button" id="option2Toggle" aria-pressed="false" dir="ltr">Option 2</button><button type="button" id="option3Toggle" aria-pressed="false" title="OP 2 MOUNTAIN TOP STAGE 2 491 to 600 16deg x 33deg">المخطط الحالي</button></div>
+    </div>
+  </details>
 
-<div id="topOptionsControls" style="margin:12px 0;padding-top:12px;border-top:1px solid rgba(255,220,180,.25)"><div dir="ltr" style="font-size:11px;color:#d8bd92;margin:0 0 8px;text-align:right">300×300 Top Options</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;direction:ltr"><button type="button" id="top300Toggle" class="boundaryToggle" aria-pressed="false" style="width:100%;--boundary-color:#5a321b"><span class="boundarySwatch"></span><span dir="ltr">Option 1</span></button><button type="button" id="option2Toggle" class="boundaryToggle" aria-pressed="false" style="width:100%;--boundary-color:#5a321b"><span class="boundarySwatch"></span><span dir="ltr">Option 2</span></button></div><button type="button" id="option3Toggle" class="boundaryToggle" aria-pressed="false" style="width:100%;margin-top:8px;--boundary-color:#5a321b" title="OP 2 MOUNTAIN TOP STAGE 2 491 to 600 16deg x 33deg"><span class="boundarySwatch"></span><span dir="rtl">المخطط الحالي</span></button></div><div id="limit1000Controls" style="margin:12px 0;padding-top:12px;border-top:1px solid rgba(255,220,180,.25)"><button type="button" id="limit1000Toggle" class="boundaryToggle" aria-pressed="false" style="width:100%;--boundary-color:#5a321b;white-space:normal;text-align:center;line-height:1.35;padding:7px 8px"><span class="boundarySwatch"></span><span dir="rtl" style="font-size:11.5px">حدود 1000 متر في اتجاه الشمال , الجنوب والغرب - من القمة</span></button><button type="button" id="limitBase1000Toggle" class="boundaryToggle" aria-pressed="false" style="width:100%;margin-top:8px;--boundary-color:#5a321b;white-space:normal;text-align:center;line-height:1.35;padding:7px 8px"><span class="boundarySwatch"></span><span dir="rtl" style="font-size:11.5px">حدود 1000 متر في اتجاه الشمال , الجنوب والغرب - من القاعدة</span></button></div>
-<details id="operationsPanel" style="margin-top:10px"><summary style="cursor:pointer">توزيع التشغيل</summary>
-<label class="chkRow"><input id="chkOperations" type="checkbox"> إظهار الخطوط كاد</label>
-<label class="chkRow"><input id="chkConveyorRealism" type="checkbox" checked> إظهار الخطوط بواقعية</label>
-<label class="chkRow"><input id="chkLineLabels" type="checkbox" checked> أسماء الخطوط وتسميات عناصرها</label>
-<label class="chkRow"><input id="chkSpreaderCallouts" type="checkbox" checked> موزّعات الرمل وأسماؤها</label>
-</details>
-<details id="equipmentPanel" style="margin-top:10px"><summary style="cursor:pointer">المعدات والحفارات (3D)</summary>
-<label class="chkRow"><input id="chkEquipAll" type="checkbox" checked> إظهار المعدات</label>
-<div id="equipFamilies"></div></details>
-  <div id="plus600Status" role="status" style="font-size:12px"></div><details id="routeTourPanel" style="margin-top:10px"><summary>تصوير مسارات الخطوط</summary><div id="routeTourButtons" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px 0"></div><div style="display:flex;gap:6px"><button type="button" id="routeTourPause">إيقاف</button><button type="button" id="routeTourReset">إعادة</button></div><div id="routeTourStatus" role="status" style="font-size:12px;margin-top:5px"></div><div id="routeVideoControls" style="border-top:1px solid #68533c;margin-top:10px;padding-top:10px"><label for="routeVideoLine">حفظ فيديو مسار الخط — 2K</label><select id="routeVideoLine" dir="ltr" style="width:100%;margin:6px 0;background:#2a2018;color:#f2ece2;border:1px solid #68533c;padding:7px;border-radius:6px"></select><button id="routeVideoStart" type="button" style="width:100%">تسجيل وحفظ الفيديو 2K</button><div id="routeVideoStatus" role="status" style="font-size:12px;margin-top:5px">2560 × 1440 — البوصلة وكمية الدفان فقط</div></div></details><details id="realisticPanel"><summary>البيئة الواقعية</summary><label class="chkRow"><input type="checkbox" id="realisticToggle">تفعيل السماء والإضاءة الواقعية</label><div id="realisticSettings" hidden><label for="realisticLight">طابع الإضاءة</label><select id="realisticLight"><option value="day">نهار</option><option value="morning">صباح دافئ</option><option value="sunset">ألوان الغروب</option></select><label class="chkRow"><input type="checkbox" id="realisticClouds" checked>سحاب خفيف متحرك</label><button id="realisticTour">ابدأ الجولة المحفوظة</button><p>طابع لوني توضيحي مع اتجاه الشمس المسجل. يعمل على العرض الحالي؛ المقارنة تحتفظ بإضاءتها.</p></div></details><button id="directionsToggle" type="button" aria-pressed="false" style="width:100%;margin:8px 0">إظهار الاتجاهات</button><button type="button" id="koch6Toggle" aria-pressed="true" class="active" style="width:100%;margin:8px 0">KOCH6</button><label class="chkRow"><input type="checkbox" id="bweToggle" checked>الحفارات BWE</label><details id="bweViewsPanel" style="margin:10px 0"><summary style="cursor:pointer;font-weight:bold;padding:10px 0">عرض الحفارات</summary><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px 0"><button type="button" data-bwe-view="BWE-01" dir="ltr" style="min-width:0;padding:10px 6px">BWE-01</button><button type="button" data-bwe-view="BWE-02" dir="ltr" style="min-width:0;padding:10px 6px">BWE-02</button><button type="button" data-bwe-view="BWE-03" dir="ltr" style="min-width:0;padding:10px 6px">BWE-03</button><button type="button" data-bwe-view="BWE-04" dir="ltr" style="min-width:0;padding:10px 6px">BWE-04</button><button type="button" data-bwe-view="BWE-07" dir="ltr" style="min-width:0;padding:10px 6px">BWE-07</button><button type="button" data-bwe-view="BWE-08" dir="ltr" style="min-width:0;padding:10px 6px">BWE-08</button><button type="button" data-bwe-view="BWE-09" dir="ltr" style="min-width:0;padding:10px 6px">BWE-09</button><button type="button" data-bwe-view="BWE-11" dir="ltr" style="min-width:0;padding:10px 6px">BWE-11</button><button type="button" data-bwe-view="BWE-12" dir="ltr" style="min-width:0;padding:10px 6px">BWE-12</button><button type="button" data-bwe-view="BWE-13" dir="ltr" style="min-width:0;padding:10px 6px">BWE-13</button><button type="button" data-bwe-view="BWE-14" dir="ltr" style="min-width:0;padding:10px 6px">BWE-14</button><button type="button" data-bwe-view="BWE-17" dir="ltr" style="min-width:0;padding:10px 6px">BWE-17</button><button type="button" data-bwe-view="BWE-18" dir="ltr" style="min-width:0;padding:10px 6px">BWE-18</button></div></details><h2>خيارات العرض</h2>
-  <div id="controls">
-    <button id="btnWire">شبكة سلكية</button>
-    <button id="btnSolid">سطح مصمت</button>
-    <button id="btnShadow">تبديل الظلال</button>
-    <button id="btnTopView">عرض من أعلى</button>
+  <details class="uiSec" id="secLimits">
+    <summary><svg class="secIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 2.4"/><path d="M8 12h8M8 12l2-2M8 12l2 2M16 12l-2-2M16 12l-2 2"/></svg><span>حدود <bdi>1000</bdi> متر</span><span class="secBadge" aria-hidden="true"></span></summary>
+    <div class="secBody">
+      <p class="hint">في اتجاه الشمال والجنوب والغرب</p>
+      <div id="limit1000Controls" class="seg seg2" role="group" aria-label="حدود 1000 متر"><button type="button" id="limit1000Toggle" aria-pressed="false"><span class="vh">حدود 1000 متر في اتجاه الشمال , الجنوب والغرب - </span><span>من القمة</span></button><button type="button" id="limitBase1000Toggle" aria-pressed="false"><span class="vh">حدود 1000 متر في اتجاه الشمال , الجنوب والغرب - </span><span>من القاعدة</span></button></div>
+    </div>
+  </details>
 
-  </div>
-  <div id="comparisonReportAction"><button type="button" id="btnReport">تقرير المقارنة</button></div><div id="snapshotAction"><select id="captureQuality" aria-label="جودة الصورة" style="padding:8px;background:#302519;color:#fff;border:1px solid #806648;border-radius:6px"><option value="3840">4K</option><option value="7680">8K</option></select><button type="button" id="saveView">حفظ صورة عالية الجودة</button><div id="captureStatus" role="status" style="font-size:12px;margin-top:5px"></div></div>
+  <details class="uiSec" id="operationsPanel">
+    <summary><svg class="secIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 9 8l5 6 4-5 3 4"/><circle cx="9" cy="8" r="1.6"/><circle cx="14" cy="14" r="1.6"/><circle cx="18" cy="9" r="1.6"/></svg><span>توزيع التشغيل</span></summary>
+    <div class="secBody">
+      <label class="chkRow"><input id="chkOperations" type="checkbox">إظهار الخطوط كاد</label>
+      <label class="chkRow"><input id="chkConveyorRealism" type="checkbox" checked>إظهار الخطوط بواقعية</label>
+      <label class="chkRow"><input id="chkLineLabels" type="checkbox" checked>أسماء الخطوط وتسميات عناصرها</label>
+      <label class="chkRow"><input id="chkSpreaderCallouts" type="checkbox" checked>موزّعات الرمل وأسماؤها</label>
+      <button type="button" id="koch6Toggle" class="active switchRow" aria-pressed="true">خط <bdi dir="ltr">KOCH6</bdi></button>
+    </div>
+  </details>
+
+  <details class="uiSec" id="equipmentPanel">
+    <summary><svg class="secIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5h12V11H7l-2 3H3z"/><path d="M15 13h2.5l3.5 3.5h-6"/><path d="M9 11 12 5l4 2-2 4"/><circle cx="6.5" cy="18" r="1.6"/><circle cx="12.5" cy="18" r="1.6"/></svg><span>المعدات والحفارات</span></summary>
+    <div class="secBody">
+      <label class="chkRow"><input id="chkEquipAll" type="checkbox" checked>إظهار المعدات</label>
+      <div id="equipFamilies"></div>
+      <label class="chkRow"><input type="checkbox" id="bweToggle" checked>الحفارات <bdi dir="ltr">BWE</bdi></label>
+      <div class="fieldLabel">الانتقال إلى حفار</div>
+      <div id="bweViewsPanel" class="chipGrid"><button type="button" data-bwe-view="BWE-01" dir="ltr">BWE-01</button><button type="button" data-bwe-view="BWE-02" dir="ltr">BWE-02</button><button type="button" data-bwe-view="BWE-03" dir="ltr">BWE-03</button><button type="button" data-bwe-view="BWE-04" dir="ltr">BWE-04</button><button type="button" data-bwe-view="BWE-07" dir="ltr">BWE-07</button><button type="button" data-bwe-view="BWE-08" dir="ltr">BWE-08</button><button type="button" data-bwe-view="BWE-09" dir="ltr">BWE-09</button><button type="button" data-bwe-view="BWE-11" dir="ltr">BWE-11</button><button type="button" data-bwe-view="BWE-12" dir="ltr">BWE-12</button><button type="button" data-bwe-view="BWE-13" dir="ltr">BWE-13</button><button type="button" data-bwe-view="BWE-14" dir="ltr">BWE-14</button><button type="button" data-bwe-view="BWE-17" dir="ltr">BWE-17</button><button type="button" data-bwe-view="BWE-18" dir="ltr">BWE-18</button></div>
+    </div>
+  </details>
+
+  <details class="uiSec" id="secScene">
+    <summary><svg class="secIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg><span>المشهد والبيئة</span></summary>
+    <div class="secBody">
+      <div id="controls">
+        <button id="btnWire">شبكة سلكية</button>
+        <button id="btnSolid">سطح مصمت</button>
+        <button id="btnShadow">تبديل الظلال</button>
+        <button id="btnTopView">عرض من أعلى</button>
+      </div>
+      <button id="directionsToggle" type="button" class="switchRow" aria-pressed="false">إظهار الاتجاهات</button>
+      <div id="realisticPanel" class="subGroup">
+        <label class="chkRow"><input type="checkbox" id="realisticToggle">السماء والإضاءة الواقعية</label>
+        <div id="realisticSettings" hidden>
+          <label class="fieldLabel" for="realisticLight">طابع الإضاءة</label>
+          <select id="realisticLight"><option value="day">نهار</option><option value="morning">صباح دافئ</option><option value="sunset">ألوان الغروب</option></select>
+          <label class="chkRow"><input type="checkbox" id="realisticClouds" checked>سحاب خفيف متحرك</label>
+          <button id="realisticTour">ابدأ الجولة المحفوظة</button>
+          <p class="hint">طابع لوني توضيحي مع اتجاه الشمس المسجل. يعمل على العرض الحالي؛ المقارنة تحتفظ بإضاءتها.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <details class="uiSec" id="secExport">
+    <summary><svg class="secIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><span>التصوير والتقارير</span></summary>
+    <div class="secBody">
+      <div id="routeTourPanel">
+        <div class="fieldLabel">جولات مسارات الخطوط</div>
+        <div id="routeTourButtons" class="chipGrid"></div>
+        <div class="btnRow"><button type="button" id="routeTourPause">إيقاف</button><button type="button" id="routeTourReset">إعادة</button></div>
+        <div id="routeTourStatus" class="status" role="status"></div>
+        <div id="routeVideoControls">
+          <label class="fieldLabel" for="routeVideoLine">حفظ فيديو مسار الخط — <bdi dir="ltr">2K</bdi></label>
+          <select id="routeVideoLine" dir="ltr"></select>
+          <button id="routeVideoStart" type="button">تسجيل وحفظ الفيديو <bdi dir="ltr">2K</bdi></button>
+          <div id="routeVideoStatus" class="status muted" role="status">2560 × 1440 — البوصلة وكمية الدفان فقط</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="fieldLabel">صورة عالية الجودة</div>
+      <div id="snapshotAction"><select id="captureQuality" aria-label="جودة الصورة"><option value="3840">4K</option><option value="7680">8K</option></select><button type="button" id="saveView">حفظ الصورة</button><div id="captureStatus" class="status" role="status"></div></div>
+      <div id="comparisonReportAction"><button type="button" id="btnReport">تقرير المقارنة</button></div>
+    </div>
+  </details>
   </div>
 </div>
-
-
-
 
 
 <div id="reportModal">
@@ -4559,7 +4739,47 @@ animate();
 <script src="assets/koch6-data.js"></script>
 <script src="assets/road-bridges-data.js"></script>
 <script src="assets/payload.js?v=20261126"></script>
-<script type="application/octet-stream" id="line06-data"></script><script type="application/octet-stream" id="koch6-data"></script><aside id="stageFillCards" aria-live="polite" aria-label="كمية الدفان للمراحل" hidden></aside><script type="application/octet-stream" id="road-bridges-data"></script><button id="routeVideoStopOverlay" type="button" hidden style="position:fixed;z-index:100;top:18px;right:18px;background:#7a3027;color:white;border:1px solid #e5b294;border-radius:8px;padding:12px 18px">إيقاف وحفظ الفيديو — Esc</button><script type="application/octet-stream" id="proposal-data-target600"></script><script type="application/octet-stream" id="proposal-data-target700"></script><script type="application/octet-stream" id="proposal-data-target1000"></script><script type="application/octet-stream" id="proposal-data-angle18-700"></script><script type="application/octet-stream" id="proposal-data-angle18-1000"></script><script type="application/octet-stream" id="proposal-data-angle18-600"></script></body>
+<script type="application/octet-stream" id="line06-data"></script><script type="application/octet-stream" id="koch6-data"></script><aside id="stageFillCards" aria-live="polite" aria-label="كمية الدفان للمراحل" hidden></aside><script type="application/octet-stream" id="road-bridges-data"></script><button id="routeVideoStopOverlay" type="button" hidden style="position:fixed;z-index:100;top:18px;right:18px;background:#7a3027;color:white;border:1px solid #e5b294;border-radius:8px;padding:12px 18px">إيقاف وحفظ الفيديو — Esc</button><script type="application/octet-stream" id="proposal-data-target600"></script><script type="application/octet-stream" id="proposal-data-target700"></script><script type="application/octet-stream" id="proposal-data-target1000"></script><script type="application/octet-stream" id="proposal-data-angle18-700"></script><script type="application/octet-stream" id="proposal-data-angle18-1000"></script><script type="application/octet-stream" id="proposal-data-angle18-600"></script><script>
+// Control panel v2: remember which sections are open, and count active toggles on a closed section's header.
+(function(){
+ const ui=document.getElementById('ui');
+ if(!ui)return;
+ const KEY='hameem.panel.open.v2';
+ const sections=[...ui.querySelectorAll('details.uiSec')];
+ let saved=null;
+ try{saved=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){saved=null;}
+ if(Array.isArray(saved))sections.forEach(s=>{s.open=saved.includes(s.id);});
+ const remember=()=>{try{localStorage.setItem(KEY,JSON.stringify(sections.filter(s=>s.open).map(s=>s.id)));}catch(e){}};
+ sections.forEach(s=>s.addEventListener('toggle',remember));
+ const countActive=()=>sections.forEach(s=>{
+  const badge=s.querySelector('.secBadge');
+  if(!badge)return;
+  const n=s.querySelectorAll('.secBody button[aria-pressed="true"]:not(.switchRow)').length;
+  badge.textContent=n?String(n):'';
+ });
+ new MutationObserver(countActive).observe(ui,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+ countActive();
+ // The option name bar shares the bottom-left corner with the fill readouts: sit it just above whichever is showing.
+ const bar=document.getElementById('optionNameBar');
+ const readouts=['fillVolumeSummary','stageFillCards'].map(id=>document.getElementById(id)).filter(Boolean);
+ if(bar&&readouts.length){
+  const lift=()=>{let h=0;for(const el of readouts){const r=el.getBoundingClientRect();if(!el.hidden&&r.height>0)h=Math.max(h,window.innerHeight-r.top);}bar.style.bottom=h?Math.round(h+10)+'px':'';};
+  const ro=new ResizeObserver(lift);readouts.forEach(el=>ro.observe(el));
+  new MutationObserver(lift).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+  window.addEventListener('resize',lift);lift();
+ }
+ // Fold the panel away while a presentation runs, and bring it back when it ends.
+ const card=document.getElementById('presentCard'),toggle=document.getElementById('uiToggle');
+ if(card&&toggle){
+  let reopen=false;
+  new MutationObserver(()=>{
+   if(!card.hidden&&!ui.classList.contains('collapsed')){reopen=true;toggle.click();}
+   else if(card.hidden&&reopen){reopen=false;if(ui.classList.contains('collapsed'))toggle.click();}
+  }).observe(card,{attributes:true,attributeFilter:['hidden']});
+ }
+})();
+</script>
+</body>
 </html>
 
 <!-- Build refresh: 2026-10-04T15:37:52.367Z -->
