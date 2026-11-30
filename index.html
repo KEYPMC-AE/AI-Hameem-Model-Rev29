@@ -982,6 +982,9 @@ vec3 sitePhoto=mix(siteDune,siteFillC,siteFill);
 sitePhoto=mix(sitePhoto,siteSab,siteSabkha);
 sitePhoto*=1.0+(siteStreak-.5)*mix(.12,.40,siteFill)*siteSteep;
 sitePhoto=mix(sitePhoto,${siteLin('#4f4945')},siteDamp*.88);
+// The darkened working slopes drawn for this project stay exactly as drawn,
+// carrying the same downslope streaks so they sit in the photo texture.
+sitePhoto=mix(sitePhoto,workingSlopeColor*sandRegionalTint*(1.0+(siteStreak-.5)*.30*siteSteep),workingSlopeWeight);
 diffuseColor.rgb=mix(diffuseColor.rgb,sitePhoto,sandNaturalMode*siteSurface*sitePaletteOn);
 `)
     .replace('#include <normal_fragment_maps>', `
