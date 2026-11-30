@@ -4730,7 +4730,7 @@ setLoadingProgress(100,'اكتمل تحميل النموذج');await loadingPain
 await new Promise(resolve=>setTimeout(resolve,350));
 loadingEl.style.display='none';
 
-if(['qa','selftest'].some(k=>new URLSearchParams(location.search).has(k)))window.hameemQA={scene,camera,renderer,conveyorConfig,focus:(angle,tilt=0.46)=>{target.set(-365,385,-155);radius=1050;theta=angle;phi=tilt*Math.PI;updateCamera();operationsRevision++;},project:p=>{const a=new THREE.Vector3(p[0],p[2],-p[1]).project(camera);return [(a.x+1)*innerWidth/2,(1-a.y)*innerHeight/2];},rampProfiles:()=>conveyorConfig.routes.filter(r=>r.userData?.rampAligned).map(r=>({handle:r.handle,samples:r.samples,base:r.smoothBase})),ready:true};
+if(['qa','selftest'].some(k=>new URLSearchParams(location.search).has(k)))window.hameemQA={scene,camera,renderer,conveyorConfig,focus:(angle,tilt=0.46)=>{target.set(-365,385,-155);radius=1050;theta=angle;phi=tilt*Math.PI;updateCamera();operationsRevision++;},look:(x,y,z,dist=900,angle=0.8,tilt=0.38)=>{target.set(x,y,z);radius=dist;theta=angle;phi=tilt*Math.PI;updateCamera();operationsRevision++;},project:p=>{const a=new THREE.Vector3(p[0],p[2],-p[1]).project(camera);return [(a.x+1)*innerWidth/2,(1-a.y)*innerHeight/2];},rampProfiles:()=>conveyorConfig.routes.filter(r=>r.userData?.rampAligned).map(r=>({handle:r.handle,samples:r.samples,base:r.smoothBase})),ready:true};
 
 
 // ======================================================================
@@ -4959,6 +4959,177 @@ renderer.domElement.addEventListener('pointerdown',contourClearHover);
  if(labels)labels.addEventListener('change',()=>{contourState.labels=labels.checked;sync();});
  steps.forEach(b=>b.addEventListener('click',()=>{contourState.step=Number(b.dataset.contourStep);contourClearHover();sync();}));
  sync();
+}
+
+
+// ======================================================================
+// REALISM PASS
+// 1) An environment map from the site sky, so metal and water reflect something.
+// 2) Water that reflects the sky and catches the sun instead of a flat cyan texture.
+// 3) A surrounding desert beyond the survey edge, shown only with the realistic environment.
+//    It is illustrative: heights continue the survey edge and settle to a base level.
+//    It is never shown in the engineering views and no survey value is touched.
+// ======================================================================
+const siteEnvTexture=(()=>{
+ const W=256,H=128,data=new Uint8Array(W*H*4);
+ const sRGB=v=>Math.round(255*Math.min(1,Math.max(0,v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055)));
+ const sun=siteSunDirection.clone().normalize();
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  // three.js equirect: u=atan2(z,x)/2pi+.5, v=asin(y)/pi+.5, and data row 0 is v=0 (straight down)
+  const az=((x+.5)/W-.5)*Math.PI*2,el=((y+.5)/H-.5)*Math.PI,dir=new THREE.Vector3(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az));
+  let c;
+  if(dir.y>=0){
+   const horizon=Math.exp(-dir.y*5.5);
+   c=[.105+(.66-.105)*horizon,.285+(.72-.285)*horizon,.53+(.74-.53)*horizon];
+   const mu=Math.max(0,dir.dot(sun));const glow=Math.pow(mu,24)*.6+Math.pow(mu,900)*6;
+   c=[c[0]+glow,c[1]+glow*.85,c[2]+glow*.6];
+  }else{
+   const t=Math.min(1,-dir.y*4);c=[.50-.12*t,.40-.10*t,.29-.08*t];
+  }
+  const k=(y*W+x)*4;data[k]=sRGB(c[0]);data[k+1]=sRGB(c[1]);data[k+2]=sRGB(c[2]);data[k+3]=255;
+ }
+ const tex=new THREE.DataTexture(data,W,H,THREE.RGBAFormat);
+ tex.mapping=THREE.EquirectangularReflectionMapping;tex.encoding=THREE.sRGBEncoding;tex.flipY=false;tex.needsUpdate=true;
+ const pmrem=new THREE.PMREMGenerator(renderer),target=pmrem.fromEquirectangular(tex);
+ tex.dispose();pmrem.dispose();
+ return target.texture;
+})();
+
+// ---- 1) metal picks up the sky ----
+const envFitted=new WeakSet();
+function fitSiteEnvironment(){
+ scene.traverse(o=>{
+  if(!o.isMesh)return;
+  for(const m of Array.isArray(o.material)?o.material:[o.material]){
+   if(!m||envFitted.has(m)||!m.isMeshStandardMaterial||m.envMap||!(m.metalness>=.15))continue;
+   envFitted.add(m);m.envMap=siteEnvTexture;m.envMapIntensity=.85;m.needsUpdate=true;
+  }
+ });
+}
+fitSiteEnvironment();
+{
+ const realismApply=applyMode;
+ applyMode=function(){realismApply();fitSiteEnvironment();};
+}
+
+// ---- 2) water ----
+{
+ const S=256,c=document.createElement('canvas');c.width=c.height=S;
+ const g=c.getContext('2d'),img=g.createImageData(S,S);
+ // whole-number wave vectors so the map wraps without a seam
+ const waves=[[7,2,.15,.3],[5,9,.13,1.7],[-6,11,.11,4.1],[15,-4,.08,2.6],[-11,-13,.07,5.3],[19,8,.06,.9],[-23,6,.05,3.3],[3,-29,.045,1.2],[27,17,.035,4.7],[-31,-9,.03,2.1]];
+ const hm=new Float32Array(S*S);
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){let h=0;for(const [kx,ky,a,ph] of waves)h+=a*Math.sin(2*Math.PI*(kx*x+ky*y)/S+ph);hm[y*S+x]=h;}
+ const height=(x,y)=>hm[((y+S)%S)*S+((x+S)%S)];
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+  const hx=height(x+1,y)-height(x-1,y),hy=height(x,y+1)-height(x,y-1),len=Math.hypot(hx,hy,1);
+  const k=(y*S+x)*4;img.data[k]=Math.round((-hx/len*.5+.5)*255);img.data[k+1]=Math.round((-hy/len*.5+.5)*255);img.data[k+2]=Math.round((1/len*.5+.5)*255);img.data[k+3]=255;
+ }
+ g.putImageData(img,0,0);
+ const ripple=new THREE.CanvasTexture(c);ripple.wrapS=ripple.wrapT=THREE.RepeatWrapping;ripple.repeat.set(.5,.5);ripple.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const old=lakeSurface.material;
+ // a still water surface faces straight up, whatever small steps the surveyed outline has
+ {const n=new Float32Array(lakeSurface.geometry.attributes.position.count*3);for(let i=1;i<n.length;i+=3)n[i]=1;lakeSurface.geometry.setAttribute('normal',new THREE.BufferAttribute(n,3));}
+ lakeSurface.material=new THREE.MeshStandardMaterial({
+  color:new THREE.Color(0x123f49).convertSRGBToLinear(),roughness:.08,metalness:0,envMap:siteEnvTexture,envMapIntensity:1,
+  normalMap:ripple,normalScale:new THREE.Vector2(.45,.45),
+  transparent:true,opacity:.93,side:THREE.DoubleSide,depthWrite:false,
+  polygonOffset:true,polygonOffsetFactor:old.polygonOffsetFactor,polygonOffsetUnits:old.polygonOffsetUnits
+ });
+ lakeSurface.material.name='Survey lake water';
+ old.dispose();
+}
+
+// ---- 3) surrounding desert (realistic environment only) ----
+const desert=new THREE.Group();desert.name='Surrounding desert (illustrative)';desert.visible=false;scene.add(desert);
+let desertBuilt=false;
+// built the first time the realistic environment is switched on, so loading pays nothing for it
+function buildDesert(){
+ if(desertBuilt)return;desertBuilt=true;
+ const CELL=80,MARGIN=7200;
+ const gx0=XMIN-MARGIN,gy0=YMIN-MARGIN;
+ const W=Math.ceil((XMAX-XMIN+2*MARGIN)/CELL)+1,H=Math.ceil((YMAX-YMIN+2*MARGIN)/CELL)+1,NN=W*H;
+ const sx=(NX-1)/(XMAX-XMIN),sy=(NY-1)/(YMAX-YMIN);
+ const surveyAt=(E,Nn)=>{
+  const fx=(E-XMIN)*sx,fy=(Nn-YMIN)*sy;
+  if(fx<0||fy<0||fx>NX-1||fy>NY-1)return null;
+  const k=Math.round(fy)*NX+Math.round(fx);
+  let h=Infinity;if(maskCurrent[k])h=Math.min(h,elevCurrentRaw[k]);if(maskExisting[k])h=Math.min(h,elevExistingRaw[k]);
+  return h===Infinity?null:h;
+ };
+ // the lowest surveyed ground within a node's cell, so the desert stays under the survey
+ const surveyMinAround=(E,Nn)=>{
+  let lo=Infinity;const r=CELL,step=Math.max(7.5,(XMAX-XMIN)/(NX-1));
+  for(let y=Nn-r;y<=Nn+r;y+=step)for(let x=E-r;x<=E+r;x+=step){const h=surveyAt(x,y);if(h!==null&&h<lo)lo=h;}
+  return lo;
+ };
+ const inside=new Uint8Array(NN),h=new Float32Array(NN),src=new Float32Array(NN),dist=new Float32Array(NN).fill(1e9);
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const n=j*W+i,v=surveyAt(gx0+i*CELL,gy0+j*CELL);if(v!==null){inside[n]=1;src[n]=v;dist[n]=0;}}
+ // nearest surveyed height for every outside node (two-pass chamfer)
+ const D1=CELL,D2=CELL*Math.SQRT2;
+ const relax=(n,m,d)=>{if(dist[m]+d<dist[n]){dist[n]=dist[m]+d;src[n]=src[m];}};
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const n=j*W+i;if(i>0)relax(n,n-1,D1);if(j>0){relax(n,n-W,D1);if(i>0)relax(n,n-W-1,D2);if(i<W-1)relax(n,n-W+1,D2);}}
+ for(let j=H-1;j>=0;j--)for(let i=W-1;i>=0;i--){const n=j*W+i;if(i<W-1)relax(n,n+1,D1);if(j<H-1){relax(n,n+W,D1);if(i<W-1)relax(n,n+W+1,D2);if(i>0)relax(n,n+W-1,D2);}}
+ // base level: the median survey height along the edge
+ const edge=[];
+ for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const n=j*W+i;if(inside[n]&&(!inside[n-1]||!inside[n+1]||!inside[n-W]||!inside[n+W]))edge.push(src[n]);}
+ edge.sort((a,b)=>a-b);const base=edge.length?edge[Math.floor(edge.length/2)]:100;
+ // gentle dunes from smooth value noise
+ const hash=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s);};
+ const vnoise=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  return (hash(xi,yi)*(1-u)+hash(xi+1,yi)*u)*(1-v)+(hash(xi,yi+1)*(1-u)+hash(xi+1,yi+1)*u)*v;};
+ const dunes=(E,Nn)=>{const a=vnoise(E/1500+3.1,Nn/950+7.7),b=vnoise(E/420+11.3,Nn/300+2.9),r=1-Math.abs(2*b-1);return 11*(a-.5)+4.5*(r-.5);};
+ const smooth=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t);};
+ const pos=new Float32Array(NN*3),col=new Float32Array(NN*3);
+ const sandLin=new THREE.Color(0xb48c66).convertSRGBToLinear(),crest=new THREE.Color(0xc29b74).convertSRGBToLinear(),trough=new THREE.Color(0xa47d5a).convertSRGBToLinear();
+ const touches=new Uint8Array(NN);
+ for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const n=j*W+i;if(!(inside[n]&&inside[n+1]&&inside[n+W]&&inside[n+W+1])){touches[n]=touches[n+1]=touches[n+W]=touches[n+W+1]=1;}}
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  const n=j*W+i,E=gx0+i*CELL,Nn=gy0+j*CELL;
+  let y;
+  if(inside[n])y=touches[n]?surveyMinAround(E,Nn)-2.5:src[n]-6;
+  else{const t=smooth(120,3600,dist[n]);y=src[n]+(base-src[n])*t+dunes(E,Nn)*smooth(150,2400,dist[n]);}
+  h[n]=y;pos[n*3]=E-CX;pos[n*3+1]=y;pos[n*3+2]=CY-Nn;
+  const shade=Math.min(1,Math.max(0,.5+(dunes(E,Nn)/12)));
+  const c=trough.clone().lerp(crest,shade).lerp(sandLin,.45);col[n*3]=c.r;col[n*3+1]=c.g;col[n*3+2]=c.b;
+ }
+ const index=[];
+ for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const n=j*W+i;if(inside[n]&&inside[n+1]&&inside[n+W]&&inside[n+W+1])continue;index.push(n,n+1,n+W,n+1,n+W+1,n+W);}
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+ geo.setIndex(index);geo.computeVertexNormals();geo.computeBoundingSphere();
+ const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.97,metalness:0,envMap:siteEnvTexture,envMapIntensity:.18});
+ // Near: the same haze as the survey. Far: fade to the horizon exactly as the sky draws it
+ // (fog is added after tone mapping here, so its colour has to go through the same steps).
+ mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>',[
+  '#ifdef USE_FOG',
+  ' float desertFog=1.0-exp(-fogDensity*fogDensity*fogDepth*fogDepth);',
+  ' gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,desertFog);',
+  ' vec3 horizonOut=fogColor;',
+  ' #ifdef TONE_MAPPING',
+  '  horizonOut=toneMapping(horizonOut);',
+  ' #endif',
+  ' horizonOut=linearToOutputTexel(vec4(horizonOut,1.0)).rgb;',
+  ' gl_FragColor.rgb=mix(gl_FragColor.rgb,horizonOut,smoothstep(9000.0,30000.0,fogDepth));',
+  '#endif'].join(String.fromCharCode(10)));};
+ mat.customProgramCacheKey=()=>'surrounding-desert-fog-v2';
+ const ground=new THREE.Mesh(geo,mat);ground.name='Desert beyond the survey';ground.renderOrder=-5;desert.add(ground);
+ // the far plain out to the horizon
+ const inner=Math.min(XMAX-XMIN,YMAX-YMIN)/2+MARGIN*.8,ringGeo=new THREE.RingGeometry(inner,36000,128,4);
+ ringGeo.rotateX(-Math.PI/2);
+ const rc=new Float32Array(ringGeo.attributes.position.count*3);for(let i=0;i<rc.length;i+=3){rc[i]=sandLin.r;rc[i+1]=sandLin.g;rc[i+2]=sandLin.b;}
+ ringGeo.setAttribute('color',new THREE.BufferAttribute(rc,3));
+ const plain=new THREE.Mesh(ringGeo,mat);plain.name='Far desert plain';plain.position.set((XMIN+XMAX)/2-CX,base-4,CY-(YMIN+YMAX)/2);plain.renderOrder=-6;desert.add(plain);
+ desert.userData={base,cells:W+'x'+H,triangles:index.length/3};
+}
+{
+ const realismRender=presentationRender;
+ presentationRender=function(){
+  const want=!!(realistic.state.active&&!present.split);
+  if(want&&!desertBuilt)buildDesert();
+  desert.visible=want;
+  return realismRender.apply(this,arguments);
+ };
 }
 
 animate();
