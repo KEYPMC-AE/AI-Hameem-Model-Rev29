@@ -792,8 +792,58 @@ const workingSlopeMap=await new THREE.TextureLoader().loadAsync('data:image/png;
 workingSlopeMap.flipY=false;workingSlopeMap.encoding=THREE.LinearEncoding;workingSlopeMap.generateMipmaps=false;workingSlopeMap.minFilter=workingSlopeMap.magFilter=THREE.LinearFilter;workingSlopeMap.wrapS=workingSlopeMap.wrapT=THREE.ClampToEdgeWrapping;
 const workingSlopeColor=new THREE.Color(0x9d7655).convertSRGBToLinear();
 const sandUniforms={workingSlopeMap:{value:workingSlopeMap},workingSlopeColor:{value:workingSlopeColor},fourTerraceMap:{value:fourTerraceMap},fourTerraceMode:{value:1},originalSandPalette:{value:originalSandPalette},sandNaturalMode:{value:1},sandReliefFocus:{value:new THREE.Vector2(1e8,1e8)},sandReliefRadius:{value:0}};
+const siteLin=hex=>{const c=new THREE.Color(hex).convertSRGBToLinear();return 'vec3('+c.r.toFixed(4)+','+c.g.toFixed(4)+','+c.b.toFixed(4)+')';};
+
+// ---- surface classes from the survey shape: fill body, sabkha flats, natural dunes ----
+// R = fill (the body joined to the summit above the dune tops, feathered over its apron)
+// G = sabkha (low, flat ground). Everything else reads as natural dune sand.
+const siteClass=(()=>{
+ const W=Math.ceil(NX/2),H=Math.ceil(NY/2),cell=2*(XMAX-XMIN)/(NX-1);
+ const blur=(a,r)=>{ // separable box blur, radius r cells
+  const t=new Float32Array(W*H),o=new Float32Array(W*H),k=2*r+1;
+  for(let j=0;j<H;j++){let s=0;const row=j*W;for(let i=-r;i<=r;i++)s+=a[row+Math.min(W-1,Math.max(0,i))];
+   for(let i=0;i<W;i++){t[row+i]=s/k;s+=a[row+Math.min(W-1,i+r+1)]-a[row+Math.max(0,i-r)];}}
+  for(let i=0;i<W;i++){let s=0;for(let j=-r;j<=r;j++)s+=t[Math.min(H-1,Math.max(0,j))*W+i];
+   for(let j=0;j<H;j++){o[j*W+i]=s/k;s+=t[Math.min(H-1,j+r+1)*W+i]-t[Math.max(0,j-r)*W+i];}}
+  return o;
+ };
+ function build(elev,mask){
+  const z=new Float32Array(W*H),m=new Uint8Array(W*H);
+  const vals=[];
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=Math.min(NY-1,j*2)*NX+Math.min(NX-1,i*2),n=j*W+i;m[n]=mask[k];if(m[n]){z[n]=elev[k];vals.push(elev[k]);}}
+  vals.sort((a,b)=>a-b);
+  const median=vals[Math.floor(vals.length*.5)]||100,low=vals[Math.floor(vals.length*.45)]||90;
+  let top=0,best=-Infinity;
+  for(let n=0;n<W*H;n++){if(!m[n])z[n]=median;else if(z[n]>best){best=z[n];top=n;}}
+  // the fill body: ground joined to the summit above the highest dune tops
+  const core=new Float32Array(W*H),stack=[top];core[top]=1;
+  while(stack.length){const n=stack.pop(),i=n%W,j=(n-i)/W;
+   for(const q of [i>0?n-1:-1,i<W-1?n+1:-1,j>0?n-W:-1,j<H-1?n+W:-1])if(q>=0&&!core[q]&&m[q]&&z[q]>170){core[q]=1;stack.push(q);}}
+  let fill=core;for(let p=0;p<3;p++)fill=blur(fill,4);
+  // sabkha: low and flat
+  const zs=blur(blur(z,1),1),slope=new Float32Array(W*H);
+  for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const n=j*W+i,gx=(zs[n+1]-zs[n-1])/(2*cell),gy=(zs[n+W]-zs[n-W])/(2*cell);slope[n]=Math.atan(Math.hypot(gx,gy))*57.2958;}
+  const slopeS=blur(slope,2);
+  const data=new Uint8Array(W*H*4);
+  for(let n=0;n<W*H;n++){
+   const f=Math.min(1,fill[n]*2.2);
+   const s=(1-f)*Math.min(1,Math.max(0,(2.5-slopeS[n])/1.5))*Math.min(1,Math.max(0,(low-z[n])/15));
+   data[n*4]=Math.round(f*255);data[n*4+1]=Math.round(s*255);data[n*4+3]=255;
+  }
+  const tex=new THREE.DataTexture(data,W,H,THREE.RGBAFormat);
+  tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;tex.needsUpdate=true;
+  return tex;
+ }
+ const current=build(elevCurrentRaw,maskCurrent);let existing=null;
+ return {current,existing:()=>existing||(existing=build(elevExistingRaw,maskExisting))};
+})();
+sandUniforms.siteClassMap={value:siteClass.current};
+sandUniforms.sitePaletteOn={value:1};
 const sandShaderFunctions = `
 uniform float sandNaturalMode;
+uniform sampler2D siteClassMap;
+uniform float siteSurface;
+uniform float sitePaletteOn;
 uniform sampler2D workingSlopeMap;
 uniform vec3 workingSlopeColor;
 uniform sampler2D fourTerraceMap;
@@ -857,6 +907,7 @@ function configureSandMaterial(m, surveyedSurface=false) {
   m.onBeforeCompile = shader => {
     Object.assign(shader.uniforms,sandUniforms);
     if(!surveyedSurface)shader.uniforms.fourTerraceMode={value:0};
+    shader.uniforms.siteSurface={value:(surveyedSurface||m.userData.siteSurface)?1:0};
     shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
 attribute float sandAO;
 varying vec3 vSandPosition;
@@ -897,6 +948,41 @@ if(oldT>.85)oldSand=mix(originalSandPalette[4],originalSandPalette[5],clamp((old
 diffuseColor.rgb=mix(diffuseColor.rgb,oldSand*sandRegionalTint,terraceWeight);
 float workingSlopeWeight=texture2D(workingSlopeMap,terraceUV).r*fourTerraceMode*sandNaturalMode*(1.0-terraceWeight);
 diffuseColor.rgb=mix(diffuseColor.rgb,workingSlopeColor*sandRegionalTint,workingSlopeWeight);
+// ---- photo-matched site palette (surveyed ground, natural modes) ----
+vec4 siteCls=texture2D(siteClassMap,terraceUV);
+float siteTerrace=texture2D(fourTerraceMap,terraceUV).r*fourTerraceMode,siteWorking=texture2D(workingSlopeMap,terraceUV).r*fourTerraceMode;
+// the fill spills over the dunes with an irregular but fairly sharp edge
+float siteEdgeN=.6*sandRegionNoise(vSandPosition.xz/60.0+vec2(9.1,2.2))+.4*sandRegionNoise(vSandPosition.xz/17.0);
+float siteFill=clamp(max(smoothstep(.30,.62,siteCls.r+(siteEdgeN-.5)*.35),max(siteTerrace,siteWorking)),0.0,1.0);
+float siteSabkha=smoothstep(.25,.75,siteCls.g+(siteEdgeN-.5)*.3)*(1.0-siteFill);
+vec3 siteW=pow(abs(sandBaseN),vec3(4.0));siteW/=max(dot(siteW,vec3(1.0)),1e-5);
+// 0 below ~8 degrees, 1 from ~20 degrees: the designed fill faces are 18-23 degrees
+float siteSteep=1.0-smoothstep(.935,.99,abs(sandBaseN.y));
+float siteDist=length(vViewPosition);
+// downslope streaks: side projections stretched along height, at two scales
+float streakFine=siteW.x*sandRegionNoise(vec2(vSandPosition.z/1.7,vSandPosition.y/18.0))+siteW.z*sandRegionNoise(vec2(vSandPosition.x/1.7,vSandPosition.y/18.0)+vec2(5.3,1.1))+siteW.y*.5;
+float streakWide=siteW.x*sandRegionNoise(vec2(vSandPosition.z/7.5,vSandPosition.y/70.0)+vec2(2.7,9.4))+siteW.z*sandRegionNoise(vec2(vSandPosition.x/7.5,vSandPosition.y/70.0)+vec2(8.1,3.6))+siteW.y*.5;
+float siteStreak=mix(streakWide,streakFine,.45*(1.0-smoothstep(250.0,900.0,siteDist)));
+// damp material running down the fill slopes, strongest on the worked slopes
+// warped, two-octave field so the patches read as fingers flowing downhill, not blocks
+vec2 dampAX=vec2(vSandPosition.z,vSandPosition.y),dampAZ=vec2(vSandPosition.x,vSandPosition.y);
+dampAX.x+=38.0*sandRegionNoise(dampAX/vec2(95.0,140.0)+vec2(1.3,4.1));dampAZ.x+=38.0*sandRegionNoise(dampAZ/vec2(95.0,140.0)+vec2(6.7,2.9));
+float dampNX=.65*sandRegionNoise(dampAX/vec2(31.0,115.0)+vec2(3.1,7.7))+.35*sandRegionNoise(dampAX/vec2(9.0,48.0)+vec2(8.4,.6));
+float dampNZ=.65*sandRegionNoise(dampAZ/vec2(31.0,115.0)+vec2(11.2,1.9))+.35*sandRegionNoise(dampAZ/vec2(9.0,48.0)+vec2(2.2,5.5));
+float dampN=siteW.x*dampNX+siteW.z*dampNZ+siteW.y*.35;
+float siteDamp=smoothstep(.50,.64,dampN+(streakWide-.5)*.45+.16*siteWorking)*siteFill*smoothstep(.2,.7,siteSteep)*(.6+.4*siteWorking);
+// regional variation so no surface is a single flat tone
+float siteRegion=.6*sandRegionNoise(vSandPosition.xz/180.0+vec2(4.2,1.3))+.4*sandRegionNoise(vSandPosition.xz/47.0);
+vec3 siteDune=mix(${siteLin('#9c6f52')},${siteLin('#b07f5e')},siteRegion);
+vec3 siteFillC=mix(${siteLin('#a08572')},${siteLin('#b3937b')},siteRegion);
+float siteMottle=.55*sandRegionNoise(vSandPosition.xz/55.0+vec2(1.7,6.1))+.45*sandRegionNoise(vSandPosition.xz/13.0+vec2(4.4,.3));
+vec3 siteSab=mix(${siteLin('#a59c91')},${siteLin('#8f8579')},siteMottle);
+siteSab=mix(siteSab,siteDune,.18*smoothstep(.55,.85,siteRegion));
+vec3 sitePhoto=mix(siteDune,siteFillC,siteFill);
+sitePhoto=mix(sitePhoto,siteSab,siteSabkha);
+sitePhoto*=1.0+(siteStreak-.5)*mix(.12,.40,siteFill)*siteSteep;
+sitePhoto=mix(sitePhoto,${siteLin('#4f4945')},siteDamp*.88);
+diffuseColor.rgb=mix(diffuseColor.rgb,sitePhoto,sandNaturalMode*siteSurface*sitePaletteOn);
 `)
     .replace('#include <normal_fragment_maps>', `
 vec3 sandN=normalize(inverseTransformDirection(normal,viewMatrix));
@@ -933,7 +1019,7 @@ float sandOcclusion=clamp(vSandAO,.90,1.0);
 reflectedLight.indirectDiffuse*=sandOcclusion;
 reflectedLight.indirectSpecular*=sandOcclusion;`);
   };
-  m.customProgramCacheKey=()=> 'soft-sand-distance-fade-v16-'+surveyedSurface;
+  m.customProgramCacheKey=()=> 'soft-sand-distance-fade-v17-'+surveyedSurface+'-'+(m.userData.siteSurface?1:0);
 }
 
 // ======================================================================
@@ -2447,6 +2533,7 @@ function comparisonOn(){
   const m=material.clone();
   // Keep the same neutral/current sand material on both curtain sides.
   m.color.setRGB(1,1,1);
+  m.userData.siteSurface=1;
   configureSandMaterial(m);
   present.oldMesh=new THREE.Mesh(g,m);present.oldMesh.visible=false;scene.add(present.oldMesh);
  }
@@ -2580,14 +2667,14 @@ const realistic=(()=>{
  #include <encodings_fragment>
  }`});
  const sky=new THREE.Mesh(new THREE.SphereGeometry(18000,32,16),skyMaterial);sky.renderOrder=-1000;sky.frustumCulled=false;sky.visible=false;scene.add(sky);
- const presets={day:['#629bd0','#dfd4ba','#fff4e3',1.25,1],morning:['#91b8d8','#e9cba6','#ffe0b3',1.12,1.03],sunset:['#8b94b0','#d8a279','#ffbe83',1.05,1.02]};
+ const presets={day:['#629bd0','#c9ccd3','#fff4e3',1.25,1],morning:['#91b8d8','#e9cba6','#ffe0b3',1.12,1.03],sunset:['#8b94b0','#d8a279','#ffbe83',1.05,1.02]};
  function tick(now){
   const active=pe('realisticToggle').checked&&mode==='current'&&!present.split;
   const key=active?pe('realisticLight').value:'off';
   pe('realisticSettings').hidden=!pe('realisticToggle').checked;
   if(key!==state.preset){
    state.preset=key;state.active=active;sky.visible=active;
-   if(active){const p=presets[key];u.top.value.set(p[0]).convertSRGBToLinear();u.horizon.value.set(p[1]).convertSRGBToLinear();sun.color.set(p[2]);sun.intensity=p[3];renderer.toneMappingExposure=p[4];scene.fog=new THREE.FogExp2(u.horizon.value.clone(),.000025);}
+   if(active){const p=presets[key];u.top.value.set(p[0]).convertSRGBToLinear();u.horizon.value.set(p[1]).convertSRGBToLinear();sun.color.set(p[2]);sun.intensity=p[3];renderer.toneMappingExposure=p[4];scene.fog=new THREE.FogExp2(u.horizon.value.clone(),.00004);}
    else{scene.fog=original.fog;sun.color.copy(original.color);sun.intensity=original.intensity;renderer.toneMappingExposure=original.exposure;}
    renderer.shadowMap.needsUpdate=true;sun.shadow.needsUpdate=true;state.revision++;
   }
@@ -5009,7 +5096,7 @@ function fitSiteEnvironment(){
 fitSiteEnvironment();
 {
  const realismApply=applyMode;
- applyMode=function(){realismApply();fitSiteEnvironment();};
+ applyMode=function(){realismApply();fitSiteEnvironment();sandUniforms.siteClassMap.value=mode==='existing'?siteClass.existing():siteClass.current;};
 }
 
 // ---- 2) water ----
@@ -5031,7 +5118,7 @@ fitSiteEnvironment();
  // a still water surface faces straight up, whatever small steps the surveyed outline has
  {const n=new Float32Array(lakeSurface.geometry.attributes.position.count*3);for(let i=1;i<n.length;i+=3)n[i]=1;lakeSurface.geometry.setAttribute('normal',new THREE.BufferAttribute(n,3));}
  lakeSurface.material=new THREE.MeshStandardMaterial({
-  color:new THREE.Color(0x123f49).convertSRGBToLinear(),roughness:.08,metalness:0,envMap:siteEnvTexture,envMapIntensity:1,
+  color:new THREE.Color(0x2a7f89).convertSRGBToLinear(),roughness:.12,metalness:0,envMap:siteEnvTexture,envMapIntensity:.6,
   normalMap:ripple,normalScale:new THREE.Vector2(.45,.45),
   transparent:true,opacity:.93,side:THREE.DoubleSide,depthWrite:false,
   polygonOffset:true,polygonOffsetFactor:old.polygonOffsetFactor,polygonOffsetUnits:old.polygonOffsetUnits
@@ -5081,7 +5168,7 @@ function buildDesert(){
  const dunes=(E,Nn)=>{const a=vnoise(E/1500+3.1,Nn/950+7.7),b=vnoise(E/420+11.3,Nn/300+2.9),r=1-Math.abs(2*b-1);return 11*(a-.5)+4.5*(r-.5);};
  const smooth=(e0,e1,x)=>{const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t);};
  const pos=new Float32Array(NN*3),col=new Float32Array(NN*3);
- const sandLin=new THREE.Color(0xb48c66).convertSRGBToLinear(),crest=new THREE.Color(0xc29b74).convertSRGBToLinear(),trough=new THREE.Color(0xa47d5a).convertSRGBToLinear();
+ const sandLin=new THREE.Color(0xa8775a).convertSRGBToLinear(),crest=new THREE.Color(0xb88563).convertSRGBToLinear(),trough=new THREE.Color(0x96684d).convertSRGBToLinear();
  const touches=new Uint8Array(NN);
  for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const n=j*W+i;if(!(inside[n]&&inside[n+1]&&inside[n+W]&&inside[n+W+1])){touches[n]=touches[n+1]=touches[n+W]=touches[n+W+1]=1;}}
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
