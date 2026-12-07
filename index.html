@@ -904,10 +904,11 @@ const siteClass=(()=>{
   const median=vals[Math.floor(vals.length*.5)]||100,low=vals[Math.floor(vals.length*.45)]||90;
   let top=0,best=-Infinity;
   for(let n=0;n<W*H;n++){if(!m[n])z[n]=median;else if(z[n]>best){best=z[n];top=n;}}
-  // the fill body: ground joined to the summit above the highest dune tops
+  // The fill body: ground joined to the summit above 250 m. A lower cut runs east over a
+  // natural ridge and wrongly claims the dunes beyond it, which then lose their sand colour.
   const core=new Float32Array(W*H),stack=[top];core[top]=1;
   while(stack.length){const n=stack.pop(),i=n%W,j=(n-i)/W;
-   for(const q of [i>0?n-1:-1,i<W-1?n+1:-1,j>0?n-W:-1,j<H-1?n+W:-1])if(q>=0&&!core[q]&&m[q]&&z[q]>170){core[q]=1;stack.push(q);}}
+   for(const q of [i>0?n-1:-1,i<W-1?n+1:-1,j>0?n-W:-1,j<H-1?n+W:-1])if(q>=0&&!core[q]&&m[q]&&z[q]>250){core[q]=1;stack.push(q);}}
   let fill=core;for(let p=0;p<3;p++)fill=blur(fill,4);
   // sabkha: low and flat
   const zs=blur(blur(z,1),1),slope=new Float32Array(W*H);
