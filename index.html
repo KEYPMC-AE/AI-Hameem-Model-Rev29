@@ -1075,6 +1075,11 @@ sitePhoto=mix(sitePhoto,${siteLin('#4f4945')},siteDamp*.88);
 // The darkened working slopes drawn for this project stay exactly as drawn,
 // carrying the same downslope streaks so they sit in the photo texture.
 sitePhoto=mix(sitePhoto,workingSlopeColor*sandRegionalTint*(1.0+(siteStreak-.5)*.30*siteSteep),workingSlopeWeight);
+// The working benches, picked out in a light brown so they read as terraces rather than
+// blending into the fill. terraceWeight already excludes the working slopes.
+vec3 siteBench=mix(${siteLin('#d6a871')},${siteLin('#e6bd8c')},siteRegion);
+siteBench*=1.0+(siteStreak-.5)*.06;                    // keep them even, so the colour reads through shadow
+sitePhoto=mix(sitePhoto,siteBench,terraceWeight);
 diffuseColor.rgb=mix(diffuseColor.rgb,sitePhoto,sandNaturalMode*siteSurface*sitePaletteOn);
 `)
     .replace('#include <normal_fragment_maps>', `
