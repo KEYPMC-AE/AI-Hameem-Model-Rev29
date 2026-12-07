@@ -34,7 +34,7 @@
  const qa=()=>window.hameemQA;
  function sig(){let v=0,w=0;(function walk(o){if(!o.visible)return;if(o.isMesh||o.isLine||o.isPoints||o.isSprite){v++;if(o.material&&o.material.wireframe)w++;}for(const c of o.children)walk(c);})(qa().scene);return v+'/'+w;}
  function st(el){if(el.type==='checkbox')return el.checked?'on':'off';const p=el.getAttribute('aria-pressed');return (p!==null?'p='+p:'')+(el.classList.contains('active')?' A':'');}
- const bar=()=>($('optionNameBar')||{textContent:''}).textContent.replace(/\n/g,' | ');
+ const bar=()=>($('optionNameBar')||{textContent:''}).textContent.replace(new RegExp('['+String.fromCharCode(8296,8297)+']','g'),'').replace(new RegExp(String.fromCharCode(10),'g'),' | ');
  const labelCount=()=>{const g=qa().scene.children.find(o=>o.name==='Contour labels');return 'labels='+(g?g.children.length:'n/a');};
  async function hit(el,tag,measure=sig){
   if(typeof el==='string'){const id=el;el=$(id);if(!el){out.missing.push(id);return;}tag=tag||id;}

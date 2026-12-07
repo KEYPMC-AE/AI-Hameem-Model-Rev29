@@ -265,6 +265,9 @@
 #contourTip b{font-size:15px;color:#f3c58a}
 #contourTip small{font-size:11px;color:#b9ab97}
 #contourTip[hidden]{display:none}
+#ui .optBtn{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;min-height:52px;padding:9px 12px;text-align:start;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+#ui .optBtn small{font-size:11px;font-weight:500;color:var(--p-muted)}
+#ui .optBtn[aria-pressed="true"] small{color:rgba(29,20,11,.72)}
 @media (pointer:coarse){#ui button,#ui select,#ui .chkRow,#ui .switchRow,#ui .uiSec>summary{min-height:44px}#ui .chipGrid>button{min-height:40px}#ui #uiToggle{width:44px;height:44px;min-height:44px}}
 @media (max-width:820px){#ui{top:10px;right:10px;width:min(320px,calc(100vw - 20px))!important;max-height:calc(100vh - 20px)}}
 @media (prefers-reduced-motion:reduce){#ui *,#ui *::after{transition:none!important}}
@@ -440,6 +443,10 @@
       <section class="grp" id="secLimits" aria-labelledby="secLimitsTitle"><h2 class="grpTitle" id="secLimitsTitle"><svg class="secIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 2.4"/><path d="M8 12h8M8 12l2-2M8 12l2 2M16 12l-2-2M16 12l-2 2"/></svg><span>حدود <bdi>1000</bdi> متر</span></h2><div class="grpBody">
 <p class="hint">في اتجاه الشمال والجنوب والغرب</p>
       <div id="limit1000Controls" class="seg seg2" role="group" aria-label="حدود 1000 متر"><button type="button" id="limit1000Toggle" aria-pressed="false"><span class="vh">حدود 1000 متر في اتجاه الشمال , الجنوب والغرب - </span><span>من القمة</span></button><button type="button" id="limitBase1000Toggle" aria-pressed="false"><span class="vh">حدود 1000 متر في اتجاه الشمال , الجنوب والغرب - </span><span>من القاعدة</span></button></div>
+      </div></section>
+      <section class="grp" id="secDia700" aria-labelledby="secDia700Title"><h2 class="grpTitle" id="secDia700Title"><svg class="secIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5h18"/><path d="M7.5 18.5 12 7l4.5 11.5"/><path d="M9.6 13h4.8"/></svg><span>مقترح القطر <bdi dir="ltr">700</bdi> متر</span><span class="secBadge" aria-hidden="true"></span></h2><div class="grpBody">
+        <button type="button" id="dia700Toggle" class="optBtn" aria-pressed="false"><span dir="ltr">700 M DIA AT +700</span><small>سطح مستوٍ قطره <bdi dir="ltr">700</bdi> م عند منسوب <bdi dir="ltr">+700</bdi> — ميل <bdi dir="ltr">32°</bdi></small></button>
+        <div id="dia700Status" class="status" role="status"></div>
       </div></section>
     </section>
     <section class="uiPage" id="pageContours" data-title="خطوط الكنتور" hidden>
@@ -4368,7 +4375,7 @@ function updateOptionNameBar(){
  const bar=document.getElementById('optionNameBar');
  if(!bar)return;
  const names=[...optionNameState].filter(([,on])=>on).map(([name])=>name);
- bar.textContent=names.join('\n');
+ bar.textContent=names.map(n=>String.fromCharCode(8296)+n+String.fromCharCode(8297)).join(String.fromCharCode(10));
  bar.hidden=!names.length;
 }
 // Shared colouring for the three 300x300 top options.
@@ -5318,6 +5325,152 @@ function buildDesert(){
  const full=document.getElementById('mapFull');
  document.addEventListener('fullscreenchange',()=>{if(full)full.setAttribute('aria-pressed',String(!!document.fullscreenElement));});
 }
+
+
+// ======================================================================
+// PROPOSAL: 700 M DIA AT +700, 32 degree slopes
+// Taken from "700M DIA AT +700  32Deg QTY  03.dxf". Every one of its 624 contours is a
+// circle about the same centre to within 0.05 m, and radius against level is a straight
+// line, so the surface is rebuilt here from that fit instead of carrying the 145 MB file:
+//   centre E 217655.25, N 2525866.73   flat top r <= 350 m at +700   z = 700 - 0.625*(r-350)
+// The surface is cut where it meets the current survey, and the fill quantity is measured
+// against that same survey. No surveyed value is changed.
+// ======================================================================
+const DIA700={centre:[217655.25,2525866.73],topRadius:350,topLevel:700,slope:.625,name:'700 M DIA AT +700'};
+let dia700Mesh=null,dia700Enabled=false,dia700Built=false;
+
+function dia700Design(r){return r<=DIA700.topRadius?DIA700.topLevel:DIA700.topLevel-(r-DIA700.topRadius)*DIA700.slope;}
+// current surveyed ground at a survey coordinate, bilinear, null outside the surveyed area
+function dia700Ground(E,N){
+ const fx=(E-XMIN)/(XMAX-XMIN)*(NX-1),fy=(N-YMIN)/(YMAX-YMIN)*(NY-1);
+ if(!(fx>=0&&fy>=0&&fx<=NX-1&&fy<=NY-1))return null;
+ const ix=Math.min(NX-2,Math.floor(fx)),iy=Math.min(NY-2,Math.floor(fy)),tx=fx-ix,ty=fy-iy,k=iy*NX+ix;
+ if(!maskCurrent[k]||!maskCurrent[k+1]||!maskCurrent[k+NX]||!maskCurrent[k+NX+1])return null;
+ return (elevCurrentRaw[k]*(1-tx)+elevCurrentRaw[k+1]*tx)*(1-ty)+(elevCurrentRaw[k+NX]*(1-tx)+elevCurrentRaw[k+NX+1]*tx)*ty;
+}
+
+function buildDia700(){
+ if(dia700Built)return;
+ dia700Built=true;
+ const [CE,CN]=DIA700.centre,RINGS=64,TOP_RINGS=10,SECTORS=512;
+ // where the cone meets the ground along each ray
+ const edge=new Float64Array(SECTORS);
+ const far=DIA700.topRadius+(DIA700.topLevel-STATS.current_zmin)/DIA700.slope;
+ for(let a=0;a<SECTORS;a++){
+  const ang=a/SECTORS*Math.PI*2,dx=Math.cos(ang),dy=Math.sin(ang);
+  let lo=DIA700.topRadius,hi=far;
+  const over=r=>{const g=dia700Ground(CE+dx*r,CN+dy*r);return g===null?false:dia700Design(r)>g;};
+  if(!over(lo)){edge[a]=lo;continue;}
+  let step=12;
+  while(lo+step<hi&&over(lo+step))lo+=step;      // march out while the design is still above ground
+  hi=Math.min(hi,lo+step);
+  for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(over(mid))lo=mid;else hi=mid;}
+  edge[a]=lo;
+ }
+ // the toe is the exact crossing on each ray, so the surface ends on the ground all round
+ const smooth=edge;
+
+ const positions=[],indices=[];
+ positions.push(CE-CX,DIA700.topLevel,CY-CN);   // centre of the flat top
+ const index=(a,j)=>1+(j-1)*SECTORS+(a%SECTORS);
+ for(let j=1;j<=RINGS;j++)for(let a=0;a<SECTORS;a++){
+  const ang=a/SECTORS*Math.PI*2;
+  const r=j<=TOP_RINGS
+   ?DIA700.topRadius*j/TOP_RINGS
+   :DIA700.topRadius+(smooth[a]-DIA700.topRadius)*(j-TOP_RINGS)/(RINGS-TOP_RINGS);
+  const E=CE+Math.cos(ang)*r,N=CN+Math.sin(ang)*r;
+  let y=dia700Design(r);
+  if(j===RINGS){const g=dia700Ground(E,N);if(g!==null)y=Math.min(y,g);}   // sit the last ring on the ground
+  positions.push(E-CX,y,CY-N);
+ }
+ for(let a=0;a<SECTORS;a++)indices.push(0,index(a,1),index(a+1,1));
+ for(let j=1;j<RINGS;j++)for(let a=0;a<SECTORS;a++){
+  const p0=index(a,j),p1=index(a+1,j),p2=index(a,j+1),p3=index(a+1,j+1);
+  indices.push(p0,p2,p1,p1,p2,p3);
+ }
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geometry.setIndex(indices);
+ geometry.computeVertexNormals();geometry.computeBoundingSphere();
+
+ // same colouring as the other top options
+ const pos=geometry.attributes.position.array,nor=geometry.attributes.normal.array;
+ const count=pos.length/3,colors=new Float32Array(pos.length),alpha=new Float32Array(count);
+ const summitRGB=rampColor(SAND_STOPS_CURRENT,1).map(v=>v*OPTION_SAND_TINT);
+ for(let i=0;i<count;i++){
+  const y=pos[3*i+1],t=(y-STATS.current_zmin)/(STATS.current_zmax-STATS.current_zmin);
+  const rgb=rampColor(SAND_STOPS_CURRENT,Math.max(0,Math.min(1,t))).map(v=>v*OPTION_SAND_TINT);
+  let summit=Math.max(0,Math.min(1,(y-(DIA700.topLevel-1.5))/1.5));summit=summit*summit*(3-2*summit);
+  for(let c=0;c<3;c++)colors[3*i+c]=rgb[c]+(summitRGB[c]-rgb[c])*summit;
+  optionBenchGrey(colors,i,y,nor);
+  alpha[i]=.64+.06*summit;
+ }
+ geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
+ geometry.setAttribute('sandAO',new THREE.BufferAttribute(new Float32Array(count).fill(1),1));
+ geometry.setAttribute('extensionAlpha',new THREE.BufferAttribute(alpha,1));
+ const mat=material.clone();
+ mat.side=THREE.FrontSide;
+ // not a surveyed surface: it keeps the options' own dark tint. The site palette would
+ // paint it in the colours of the ground beneath it and hide it against the terrain.
+ configureSandMaterial(mat);
+ mat.transparent=true;mat.opacity=1;mat.depthWrite=false;
+ mat.polygonOffset=true;mat.polygonOffsetFactor=-1;mat.polygonOffsetUnits=-1;
+ {
+  const base=mat.onBeforeCompile;
+  mat.onBeforeCompile=function(shader,renderer){base.call(this,shader,renderer);
+   shader.vertexShader='attribute float extensionAlpha; varying float vExtensionAlpha;\n'+shader.vertexShader;
+   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvExtensionAlpha=extensionAlpha;');
+   shader.fragmentShader='varying float vExtensionAlpha;\n'+shader.fragmentShader;
+   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a *= vExtensionAlpha; if(diffuseColor.a < 0.002) discard;');
+  };
+  mat.customProgramCacheKey=()=> 'balanced-transparent-stages-v19';
+ }
+ dia700Mesh=new THREE.Mesh(geometry,mat);
+ dia700Mesh.name=DIA700.name;dia700Mesh.renderOrder=10;
+ dia700Mesh.castShadow=false;dia700Mesh.receiveShadow=true;dia700Mesh.visible=false;
+ scene.add(dia700Mesh);
+ // outline of the flat top, so the 700 m circle reads at a distance
+ {
+  const ring=[];
+  for(let a=0;a<=180;a++){const ang=a/180*Math.PI*2;ring.push([CE+Math.cos(ang)*DIA700.topRadius,CN+Math.sin(ang)*DIA700.topRadius,DIA700.topLevel+.6]);}
+  const line=new THREE.Mesh(backfillGeometry([{points:ring,closed:true}]),backfillMaterial(0x2a1c10,3));
+  line.name=DIA700.name+' top outline';line.renderOrder=138;line.frustumCulled=false;
+  dia700Mesh.add(line);
+ }
+ // fill quantity against the current survey, measured on the survey's own grid
+ {
+  const cellE=(XMAX-XMIN)/(NX-1),cellN=(YMAX-YMIN)/(NY-1);
+  let volume=0;
+  for(let iy=0;iy<NY;iy++)for(let ix=0;ix<NX;ix++){
+   const k=iy*NX+ix;
+   if(!maskCurrent[k])continue;
+   const E=XMIN+ix*cellE,N=YMIN+iy*cellN;
+   const d=dia700Design(Math.hypot(E-CE,N-CN))-elevCurrentRaw[k];
+   if(d>0)volume+=d;
+  }
+  dia700Mesh.userData.fillVolume=Math.round(volume*cellE*cellN);
+ }
+}
+
+function syncDia700(){
+ const on=dia700Enabled&&mode==='current';
+ if(dia700Mesh)dia700Mesh.visible=on;
+ const button=document.getElementById('dia700Toggle');
+ if(button){button.setAttribute('aria-pressed',String(on));button.classList.toggle('active',on);}
+ const status=document.getElementById('dia700Status');
+ if(status)status.textContent=on&&dia700Mesh?'كمية الدفان المطلوبة: '+dia700Mesh.userData.fillVolume.toLocaleString('en-US')+' متر مكعب':'';
+ optionNameState.set(DIA700.name,on);updateOptionNameBar();
+ operationsRevision++;renderer.shadowMap.needsUpdate=true;
+}
+document.getElementById('dia700Toggle').addEventListener('click',()=>{
+ const button=document.getElementById('dia700Toggle');
+ if(button.dataset.busy==='1')return;
+ button.dataset.busy='1';
+ try{buildDia700();dia700Enabled=!dia700Enabled;syncDia700();}
+ catch(error){console.error(error);alert(error.message||error);}
+ finally{button.dataset.busy='';}
+});
+{const previous=applyMode;applyMode=function(){previous();syncDia700();};}
 
 animate();
 
