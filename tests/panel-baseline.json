@@ -1,378 +1,336 @@
 {
- "counts": {
-  "bweViews": 13,
-  "routeTours": 9,
-  "equipFamilies": 8,
-  "modeBtns": 3,
-  "controlsBtns": 4,
-  "contourSteps": 3
- },
- "rows": [
-  [
-   "start",
-   "",
-   "1684/0",
-   ""
-  ],
-  [
-   "modeExisting",
-   " A",
-   "1033/0",
-   ""
-  ],
-  [
-   "modeDiff",
-   " A",
-   "1033/0",
-   ""
-  ],
-  [
-   "modeCurrent",
-   " A",
-   "1684/0",
-   ""
-  ],
-  [
-   "presentCompare #1",
-   "p=true",
-   "1684/0",
-   ""
-  ],
-  [
-   "presentCompare #2",
-   "p=false",
-   "1684/0",
-   ""
-  ],
-  [
-   "boundaryToggle2 #1",
-   "p=true A",
-   "1687/0",
-   ""
-  ],
-  [
-   "boundaryToggle2 #2",
-   "p=false",
-   "1684/0",
-   ""
-  ],
-  [
-   "boundaryToggle1 #1",
-   "p=true A",
-   "1687/0",
-   ""
-  ],
-  [
-   "boundaryToggle1 #2",
-   "p=false",
-   "1684/0",
-   ""
-  ],
-  [
-   "boundaryToggle0 #1",
-   "p=true A",
-   "1687/0",
-   ""
-  ],
-  [
-   "boundaryToggle0 #2",
-   "p=false",
-   "1684/0",
-   ""
-  ],
-  [
-   "boundaryToggle3 #1",
-   "p=true A",
-   "1687/0",
-   ""
-  ],
-  [
-   "boundaryToggle3 #2",
-   "p=false",
-   "1684/0",
-   ""
-  ],
-  [
-   "boundaryToggle4 #1",
-   "p=true A",
-   "1687/0",
-   ""
-  ],
-  [
-   "boundaryToggle4 #2",
-   "p=false",
-   "1684/0",
-   ""
-  ],
-  [
-   "boundaryToggle5 #1",
-   "p=true A",
-   "1687/0",
-   ""
-  ],
-  [
-   "boundaryToggle5 #2",
-   "p=false",
-   "1684/0",
-   ""
-  ],
-  [
-   "top300Toggle #1",
-   "p=true A",
-   "1686/0",
-   "Option 1"
-  ],
-  [
-   "top300Toggle #2",
-   "p=false",
-   "1684/0",
-   ""
-  ],
-  [
-   "option2Toggle #1",
-   "p=true A",
-   "1686/0",
-   "Option 2"
-  ],
-  [
-   "option2Toggle #2",
-   "p=false",
-   "1684/0",
-   ""
-  ],
-  [
-   "option3Toggle #1",
-   "p=true A",
-   "1690/0",
-   "المخطط الحالي"
-  ],
-  [
-   "option3Toggle #2",
-   "p=false",
-   "1684/0",
-   ""
-  ],
-  [
-   "limit1000Toggle #1",
-   "p=true A",
-   "1691/0",
-   "حدود 1000 متر في اتجاه الشمال , الجنوب والغرب - من القمة"
-  ],
-  [
-   "limit1000Toggle #2",
-   "p=false",
-   "1684/0",
-   ""
-  ],
-  [
-   "limitBase1000Toggle #1",
-   "p=true A",
-   "1691/0",
-   "حدود 1000 متر في اتجاه الشمال , الجنوب والغرب - من القاعدة"
-  ],
-  [
-   "limitBase1000Toggle #2",
-   "p=false",
-   "1684/0",
-   ""
-  ],
-  [
-   "chkOperations #1",
-   "on",
-   "1606/0",
-   ""
-  ],
-  [
-   "chkOperations #2",
-   "off",
-   "1575/0",
-   ""
-  ],
-  [
-   "chkConveyorRealism #1",
-   "on",
-   "1684/0",
-   ""
-  ],
-  [
-   "chkConveyorRealism #2",
-   "off",
-   "1575/0",
-   ""
-  ],
-  [
-   "chkLineLabels #1",
-   "off",
-   "1506/0",
-   ""
-  ],
-  [
-   "chkLineLabels #2",
-   "on",
-   "1575/0",
-   ""
-  ],
-  [
-   "chkSpreaderCallouts #1",
-   "off",
-   "1563/0",
-   ""
-  ],
-  [
-   "chkSpreaderCallouts #2",
-   "on",
-   "1575/0",
-   ""
-  ],
-  [
-   "chkEquipAll #1",
-   "off",
-   "1030/0",
-   ""
-  ],
-  [
-   "chkEquipAll #2",
-   "on",
-   "1575/0",
-   ""
-  ],
-  [
-   "directionsToggle #1",
-   "p=true",
-   "1579/0",
-   ""
-  ],
-  [
-   "directionsToggle #2",
-   "p=false",
-   "1575/0",
-   ""
-  ],
-  [
-   "koch6Toggle #1",
-   "p=false",
-   "1406/0",
-   ""
-  ],
-  [
-   "koch6Toggle #2",
-   "p=true A",
-   "1575/0",
-   ""
-  ],
-  [
-   "bweToggle #1",
-   "off",
-   "1113/0",
-   ""
-  ],
-  [
-   "bweToggle #2",
-   "on",
-   "1575/0",
-   ""
-  ],
-  [
-   "btnShadow #1",
-   "",
-   "1575/0",
-   ""
-  ],
-  [
-   "btnShadow #2",
-   "",
-   "1575/0",
-   ""
-  ],
-  [
-   "realistic on",
-   "on",
-   "1578/0",
-   ""
-  ],
-  [
-   "clouds #1",
-   "off",
-   "1578/0",
-   ""
-  ],
-  [
-   "clouds #2",
-   "on",
-   "1578/0",
-   ""
-  ],
-  [
-   "realistic off",
-   "off",
-   "1575/0",
-   ""
-  ],
-  [
-   "btnWire",
-   "",
-   "1575/1",
-   ""
-  ],
-  [
-   "btnSolid",
-   "",
-   "1575/0",
-   ""
-  ],
-  [
-   "btnTopView",
-   "",
-   "1575/0",
-   ""
-  ],
-  [
-   "bwe view",
-   "",
-   "1575/0",
-   ""
-  ],
-  [
-   "contours on",
-   "on",
-   "labels=240",
-   ""
-  ],
-  [
-   "contour step 2",
-   "p=true",
-   "labels=240",
-   ""
-  ],
-  [
-   "contour step 10",
-   "p=true",
-   "labels=231",
-   ""
-  ],
-  [
-   "contour step 5",
-   "p=true",
-   "labels=240",
-   ""
-  ],
-  [
-   "contour labels off",
-   "off",
-   "labels=0",
-   ""
-  ],
-  [
-   "contour labels on",
-   "on",
-   "labels=240",
-   ""
-  ],
-  [
-   "contours off",
-   "off",
-   "labels=0",
-   ""
+  "counts": {
+    "bweViews": 13,
+    "routeTours": 9,
+    "equipFamilies": 8,
+    "modeBtns": 3,
+    "controlsBtns": 4,
+    "measureTools": 6
+  },
+  "rows": [
+    [
+      "start",
+      "",
+      "1684/0",
+      ""
+    ],
+    [
+      "modeExisting",
+      " A",
+      "1033/0",
+      ""
+    ],
+    [
+      "modeDiff",
+      " A",
+      "1033/0",
+      ""
+    ],
+    [
+      "modeCurrent",
+      " A",
+      "1684/0",
+      ""
+    ],
+    [
+      "presentCompare #1",
+      "p=true",
+      "1684/0",
+      ""
+    ],
+    [
+      "presentCompare #2",
+      "p=false",
+      "1684/0",
+      ""
+    ],
+    [
+      "boundaryToggle2 #1",
+      "p=true A",
+      "1687/0",
+      ""
+    ],
+    [
+      "boundaryToggle2 #2",
+      "p=false",
+      "1684/0",
+      ""
+    ],
+    [
+      "boundaryToggle1 #1",
+      "p=true A",
+      "1687/0",
+      ""
+    ],
+    [
+      "boundaryToggle1 #2",
+      "p=false",
+      "1684/0",
+      ""
+    ],
+    [
+      "boundaryToggle0 #1",
+      "p=true A",
+      "1687/0",
+      ""
+    ],
+    [
+      "boundaryToggle0 #2",
+      "p=false",
+      "1684/0",
+      ""
+    ],
+    [
+      "boundaryToggle3 #1",
+      "p=true A",
+      "1687/0",
+      ""
+    ],
+    [
+      "boundaryToggle3 #2",
+      "p=false",
+      "1684/0",
+      ""
+    ],
+    [
+      "boundaryToggle4 #1",
+      "p=true A",
+      "1687/0",
+      ""
+    ],
+    [
+      "boundaryToggle4 #2",
+      "p=false",
+      "1684/0",
+      ""
+    ],
+    [
+      "boundaryToggle5 #1",
+      "p=true A",
+      "1687/0",
+      ""
+    ],
+    [
+      "boundaryToggle5 #2",
+      "p=false",
+      "1684/0",
+      ""
+    ],
+    [
+      "top300Toggle #1",
+      "p=true A",
+      "1686/0",
+      "Option 1"
+    ],
+    [
+      "top300Toggle #2",
+      "p=false",
+      "1684/0",
+      ""
+    ],
+    [
+      "option2Toggle #1",
+      "p=true A",
+      "1686/0",
+      "Option 2"
+    ],
+    [
+      "option2Toggle #2",
+      "p=false",
+      "1684/0",
+      ""
+    ],
+    [
+      "option3Toggle #1",
+      "p=true A",
+      "1690/0",
+      "المخطط الحالي"
+    ],
+    [
+      "option3Toggle #2",
+      "p=false",
+      "1684/0",
+      ""
+    ],
+    [
+      "limit1000Toggle #1",
+      "p=true A",
+      "1691/0",
+      "حدود 1000 متر في اتجاه الشمال , الجنوب والغرب - من القمة"
+    ],
+    [
+      "limit1000Toggle #2",
+      "p=false",
+      "1684/0",
+      ""
+    ],
+    [
+      "limitBase1000Toggle #1",
+      "p=true A",
+      "1691/0",
+      "حدود 1000 متر في اتجاه الشمال , الجنوب والغرب - من القاعدة"
+    ],
+    [
+      "limitBase1000Toggle #2",
+      "p=false",
+      "1684/0",
+      ""
+    ],
+    [
+      "chkOperations #1",
+      "on",
+      "1606/0",
+      ""
+    ],
+    [
+      "chkOperations #2",
+      "off",
+      "1575/0",
+      ""
+    ],
+    [
+      "chkConveyorRealism #1",
+      "on",
+      "1684/0",
+      ""
+    ],
+    [
+      "chkConveyorRealism #2",
+      "off",
+      "1575/0",
+      ""
+    ],
+    [
+      "chkLineLabels #1",
+      "off",
+      "1506/0",
+      ""
+    ],
+    [
+      "chkLineLabels #2",
+      "on",
+      "1575/0",
+      ""
+    ],
+    [
+      "chkSpreaderCallouts #1",
+      "off",
+      "1563/0",
+      ""
+    ],
+    [
+      "chkSpreaderCallouts #2",
+      "on",
+      "1575/0",
+      ""
+    ],
+    [
+      "chkEquipAll #1",
+      "off",
+      "1030/0",
+      ""
+    ],
+    [
+      "chkEquipAll #2",
+      "on",
+      "1575/0",
+      ""
+    ],
+    [
+      "directionsToggle #1",
+      "p=true",
+      "1579/0",
+      ""
+    ],
+    [
+      "directionsToggle #2",
+      "p=false",
+      "1575/0",
+      ""
+    ],
+    [
+      "koch6Toggle #1",
+      "p=false",
+      "1406/0",
+      ""
+    ],
+    [
+      "koch6Toggle #2",
+      "p=true A",
+      "1575/0",
+      ""
+    ],
+    [
+      "bweToggle #1",
+      "off",
+      "1113/0",
+      ""
+    ],
+    [
+      "bweToggle #2",
+      "on",
+      "1575/0",
+      ""
+    ],
+    [
+      "btnShadow #1",
+      "",
+      "1575/0",
+      ""
+    ],
+    [
+      "btnShadow #2",
+      "",
+      "1575/0",
+      ""
+    ],
+    [
+      "realistic on",
+      "on",
+      "1578/0",
+      ""
+    ],
+    [
+      "clouds #1",
+      "off",
+      "1578/0",
+      ""
+    ],
+    [
+      "clouds #2",
+      "on",
+      "1578/0",
+      ""
+    ],
+    [
+      "realistic off",
+      "off",
+      "1575/0",
+      ""
+    ],
+    [
+      "btnWire",
+      "",
+      "1575/1",
+      ""
+    ],
+    [
+      "btnSolid",
+      "",
+      "1575/0",
+      ""
+    ],
+    [
+      "btnTopView",
+      "",
+      "1575/0",
+      ""
+    ],
+    [
+      "bwe view",
+      "",
+      "1575/0",
+      ""
+    ]
   ]
- ]
 }

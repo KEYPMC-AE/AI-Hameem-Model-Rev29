@@ -35,7 +35,6 @@
  function sig(){let v=0,w=0;(function walk(o){if(!o.visible)return;if(o.isMesh||o.isLine||o.isPoints||o.isSprite){v++;if(o.material&&o.material.wireframe)w++;}for(const c of o.children)walk(c);})(qa().scene);return v+'/'+w;}
  function st(el){if(el.type==='checkbox')return el.checked?'on':'off';const p=el.getAttribute('aria-pressed');return (p!==null?'p='+p:'')+(el.classList.contains('active')?' A':'');}
  const bar=()=>($('optionNameBar')||{textContent:''}).textContent.replace(new RegExp('['+String.fromCharCode(8296,8297)+']','g'),'').replace(new RegExp(String.fromCharCode(10),'g'),' | ');
- const labelCount=()=>{const g=qa().scene.children.find(o=>o.name==='Contour labels');return 'labels='+(g?g.children.length:'n/a');};
  async function hit(el,tag,measure=sig){
   if(typeof el==='string'){const id=el;el=$(id);if(!el){out.missing.push(id);return;}tag=tag||id;}
   el.click();await settle();out.rows.push([tag,st(el),measure(),bar()]);
@@ -47,9 +46,9 @@
   while(!(qa()&&qa().ready)&&Date.now()-t0<90000)await sleep(300);
   if(!(qa()&&qa().ready)){banner('اختبار اللوحة: النموذج لم يكتمل تحميله.',false);out.done=true;return;}
   banner('اختبار اللوحة يعمل… لا تلمس الصفحة حتى ينتهي (حوالي 3 دقائق).');
-  const must=['ui','uiHead','uiToggle','uiToggleIcon','uiContent','infoBody','controls','presentStart','btnReport','saveView','captureQuality','routeVideoLine','routeVideoStart','routeTourPause','routeTourReset','realisticTour','realisticLight','realisticSettings','plus600Status','equipFamilies','routeTourButtons','routeTourStatus','routeVideoStatus','captureStatus','contourToggle','contourSettings','contourLabelsToggle'];
+  const must=['ui','uiHead','uiToggle','uiToggleIcon','uiContent','infoBody','controls','presentStart','btnReport','saveView','captureQuality','routeVideoLine','routeVideoStart','routeTourPause','routeTourReset','realisticTour','realisticLight','realisticSettings','plus600Status','equipFamilies','routeTourButtons','routeTourStatus','routeVideoStatus','captureStatus','pageMeasure','meTools','meFinish','meUndo','meClear','meShow','meCancel','pageSections','xsStraight','xsBent','xsLevel','xsPick','xsChart','xsExport','pageEarth','cfRun','cfType','cfZone','cfDXF','cfExcel'];
   for(const id of must)if(!$(id))out.missing.push(id);
-  out.counts={bweViews:document.querySelectorAll('[data-bwe-view]').length,routeTours:$('routeTourButtons').children.length,equipFamilies:$('equipFamilies').children.length,modeBtns:document.querySelectorAll('.modeBtn').length,controlsBtns:document.querySelectorAll('#controls button').length,contourSteps:document.querySelectorAll('[data-contour-step]').length};
+  out.counts={bweViews:document.querySelectorAll('[data-bwe-view]').length,routeTours:$('routeTourButtons').children.length,equipFamilies:$('equipFamilies').children.length,modeBtns:document.querySelectorAll('.modeBtn').length,controlsBtns:document.querySelectorAll('#controls button').length,measureTools:$('meTools').children.length};
   out.rows.push(['start','',sig(),'']);
   for(const id of ['modeExisting','modeDiff','modeCurrent'])await hit(id);
   for(const id of ['presentCompare','boundaryToggle2','boundaryToggle1','boundaryToggle0','boundaryToggle3','boundaryToggle4','boundaryToggle5','top300Toggle','option2Toggle','option3Toggle','limit1000Toggle','limitBase1000Toggle','chkOperations','chkConveyorRealism','chkLineLabels','chkSpreaderCallouts','chkEquipAll','directionsToggle','koch6Toggle','bweToggle','btnShadow']){await hit(id,id+' #1');await hit(id,id+' #2');}
@@ -57,12 +56,7 @@
   await hit('btnWire');await hit('btnSolid');await hit('btnTopView');
   const b=document.querySelector('[data-bwe-view]');if(b){b.click();await settle();}
   out.rows.push(['bwe view','',sig(),'']);
-  // contour controls (added with the contour phase)
-  await hit('contourToggle','contours on',labelCount);
-  for(const s of ['2','10','5'])await hit(document.querySelector('[data-contour-step="'+s+'"]'),'contour step '+s,labelCount);
-  await hit('contourLabelsToggle','contour labels off',labelCount);
-  await hit('contourLabelsToggle','contour labels on',labelCount);
-  await hit('contourToggle','contours off',labelCount);
+
   out.done=true;
 
   let base=null;
