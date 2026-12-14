@@ -5747,7 +5747,7 @@ for(const plan of LIMIT_PLANS)buildLimitPlan(plan);
 
 
 
- const group=new THREE.Group();group.name='موزع رمل خط رقم KOCH '+line;(line===6?sixth:spreaderLayer).add(group);
+ const group=new THREE.Group();group.name='K'+line;(line===6?sixth:spreaderLayer).add(group);
  const radius=50; const shell=new THREE.MeshBasicMaterial({color:deepBlue,transparent:true,opacity:.29,side:THREE.FrontSide,depthTest:true,depthWrite:false,toneMapped:false,fog:false}); shell.onBeforeCompile=shader=>{ shader.vertexShader='varying float kochEdge;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nkochEdge=1.0-clamp(dot(normalize(normalMatrix*normal),normalize(-mvPosition.xyz)),0.0,1.0);'); shader.fragmentShader='varying float kochEdge;\n'+shader.fragmentShader.replace('#include <dithering_fragment>','gl_FragColor.a+=.38*kochEdge*kochEdge;gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.),.14*kochEdge*kochEdge);\n#include <dithering_fragment>'); }; shell.customProgramCacheKey=()=>'koch-dome-v1'; const ring=new THREE.Mesh(new THREE.SphereGeometry(radius,64,24,0,Math.PI*2,0,Math.PI/2),shell);
  ring.name='KOCH '+line+' translucent dome';ring.position.set(x,(line===6?koch6Ground:eqGround)(CX+x,CY+n)+.45,-n);ring.renderOrder=140;group.add(ring); const rim=new THREE.Mesh(new THREE.TorusGeometry(radius,.48,8,96),new THREE.MeshBasicMaterial({color:deepBlue,transparent:true,opacity:.8,depthWrite:false,toneMapped:false,fog:false})); rim.rotation.x=-Math.PI/2;rim.renderOrder=139;ring.add(rim);
  const top=new THREE.Vector3(x,ring.position.y+170,-n);
