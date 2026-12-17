@@ -380,7 +380,7 @@
 <div id="canvas-container"></div><canvas id="xsMap" hidden aria-hidden="true"></canvas><div id="xsDraw" class="xsFloat" dir="rtl" hidden> <span role="status" id="xsPrompt"></span><button id="xsFinish">إنهاء</button><button id="xsUndo">تراجع</button><button id="xsCancel">إلغاء</button></div><section id="xsDock" class="xsFloat" dir="rtl" hidden aria-label="معاينة القطاع"> <div id="xsBar">  <select id="xsPick" aria-label="اختيار قطاع"></select>  <label id="xsZoomLabel">رأسي <select id="xsZoom" dir="ltr" aria-label="التكبير الرأسي"><option value="0">Auto</option><option>1</option><option>2</option><option>5</option><option>10</option></select></label>  <button id="xsExport" title="حفظ صورة القطاع">PNG ↓</button>  <button id="xsClose" aria-label="إغلاق القطاع">✕</button> </div> <canvas id="xsChart" dir="ltr" aria-label="رسم القطاع"></canvas> <div id="xsRead" dir="ltr"></div></section><canvas id="cfOverlay" hidden aria-hidden="true"></canvas><div class="xsFloat" id="cfDraw" hidden dir="rtl"><span id="cfHint" role="status"></span><input type="text" id="cfLabel" maxlength="50" aria-label="اسم المنطقة"><button id="cfFinish">حفظ الحدود</button><button id="cfUndo">تراجع</button><button id="cfStop">إلغاء</button></div><div id="hillBar" dir="rtl" hidden><span id="hillTime"></span><progress id="hillProgress" max="1" value="0" aria-label="تقدم التصوير"></progress><button id="hillPause">إيقاف مؤقت</button><button id="hillFinish">إنهاء</button></div><div id="renderMeter" dir="ltr" hidden style="position:fixed;bottom:8%;left:12px;z-index:15000;pointer-events:none;background:#191510e8;color:#ffe1ac;padding:7px 10px;border-radius:9px;font:12px/1.5 monospace;white-space:pre"></div>
 <div id="optionNameBar" hidden></div>
 <section id="presentCard" class="presentationCard" aria-label="العرض التقديمي" hidden><span id="presentCount"></span><h2 id="presentTitle"></h2><p id="presentText"></p><nav><button id="presentPrev">السابق</button><button id="presentPlay">إيقاف مؤقت</button><button id="presentNext">التالي</button><button id="presentEnd">إنهاء العرض</button></nav></section>
-<div id="compareOverlay" hidden><div id="compareLine"></div><div id="compareLabels"><span>القديم · 01/08/2026</span><span>الحالي · 10/12/2026</span></div><div id="compareTools"><label for="compareRange">حرّك الفاصل</label><input id="compareRange" type="range" min="5" max="95" value="50"><button id="compareClose">إغلاق</button></div></div>
+<div id="compareOverlay" hidden><div id="compareLine"></div><div id="compareLabels"><span>القديم · 01/08/2026</span><span>الحالي · 17/12/2026</span></div><div id="compareTools"><label for="compareRange">حرّك الفاصل</label><input id="compareRange" type="range" min="5" max="95" value="50"><button id="compareClose">إغلاق</button></div></div>
 
 
 
@@ -407,7 +407,7 @@
 <header id="appDock" aria-label="سطح الموقع والعرض">
   <span class="dockTitle">مشروع تل حميم</span>
   <div id="modeRow" class="seg seg3" role="group" aria-label="سطح الموقع">
-      <button class="modeBtn active" id="modeCurrent" data-mode="current"><span class="segMain">الحالي</span><span class="segSub">10/12/2026</span></button>
+      <button class="modeBtn active" id="modeCurrent" data-mode="current"><span class="segMain">الحالي</span><span class="segSub">17/12/2026</span></button>
       <button class="modeBtn" id="modeExisting" data-mode="existing"><span class="segMain">القديم</span><span class="segSub">01/08/2026</span></button>
       <button class="modeBtn" id="modeDiff" data-mode="diff"><span class="segMain">أعمال الدفان</span><span class="segSub">المنفذة</span></button>
     </div>
@@ -449,7 +449,7 @@
         <div id="dia700Status" class="status" role="status"></div>
       </div></section>
     </section>
-<section id="pageMeasure" class="uiPage" data-title="الأدوات الهندسية" dir="rtl" hidden> <div class="meHeader"><b id="meDate"></b><span>شبكة السيرفاي</span></div> <div id="meTools"></div> <div id="meResult">  <b id="meTitle"></b><div id="meValues"></div>  <div id="meHint" role="status"></div> </div> <div class="meControls"><button id="meFinish" hidden>إنهاء</button><button id="meUndo">تراجع</button><button id="meCancel">إيقاف</button></div> <div class="meHeader"><b id="meCount"></b><button id="meShow">إخفاء</button><button id="meClear">مسح الكل</button></div> <div id="meList"></div> <small>القياسات تخص السطح المختار وتفضل موجودة لحد ما تعيد تحميل الصفحة. المنسوب محسوب من الشبكة حتى لو اختلف عن علامة القمة.</small></section><section class="uiPage" id="pageSections" data-title="القطاعات الهندسية" dir="rtl" hidden> <div class="xsRow"><button id="xsStraight">قطاع بين نقطتين</button><button id="xsBent">مسار منكسر</button></div> <small>حدد المسار على الأرض من A إلى B. القطاع بيقارن رفع ١ أغسطس و١٠ ديسمبر ٢٠٢٦ على نفس المسار.</small> <section class="xsBlock">  <b>قطاع أفقي</b>  <div class="xsRow"><label>المنسوب (م)<input id="xsHeight" type="number" value="400" step="any" dir="ltr"></label><label>السيرفاي<select id="xsDate" dir="ltr"><option value="b">10/12/2026</option><option value="a">01/08/2026</option></select></label></div>  <button id="xsLevel">إظهار حدود المسطح</button>  <small>المساحة الأفقية لكل المناطق عند المنسوب المختار أو أعلى منه داخل الرفع.</small> </section> <b>القطاعات المحفوظة</b> <div id="xsList"></div> <small id="xsNote" role="status"></small></section><section id="pageEarth" class="uiPage" data-title="الحفر والردم" hidden dir="rtl"> <label>طريقة المقارنة<select id="cfType"><option value="survey">رفع أغسطس ← رفع ديسمبر</option><option value="level">سيرفاي مع منسوب ثابت</option><option value="design">سيرفاي مع تصميم مقترح</option></select></label> <div id="cfInputs"> <label id="cfBaseBox" hidden>الرفع المرجعي<select id="cfBase" dir="ltr"><option value="now">10/12/2026</option><option value="old">01/08/2026</option></select></label> <label id="cfLevelBox" hidden>المنسوب (م)<input id="cfH" dir="ltr" type="number" step="any" value="400"></label> <label id="cfDesignBox" hidden>التصميم<select id="cfDesign" dir="ltr"><option value="angle18-600">600 m • 18°</option><option value="angle18-700">700 m • 18°</option><option value="angle18-1000">1000 m • 18°</option><option value="target600">600 m • 23°</option><option value="target700">700 m • 23°</option><option value="target1000">1000 m • 23°</option></select></label> </div> <small id="cfHelp"></small> <div class="cfRow"><label>منطقة الحساب<select id="cfZone"></select></label><button id="cfNew">رسم حدود</button></div> <div id="cfEdit" hidden><input id="cfName" maxlength="50" aria-label="اسم المنطقة"><button id="cfRename">تسمية</button><button id="cfRemove">حذف</button></div> <button id="cfRun">احسب الكميات</button> <div id="cfStatus" role="status"></div> <div id="cfResult" hidden>  <div id="cfTotals"></div>  <div id="cfLegend"><span>حفر</span><i></i><span>ردم</span></div>  <div class="cfRow"><button id="cfToggle">إخفاء التحليل</button><label>الشفافية<input type="range" min="0" max="100" value="25" id="cfAlpha"></label></div>  <div class="cfRow"><button id="cfExcel">Excel ↓</button><button id="cfDXF">DXF ↓</button></div>  <canvas id="cfPlan" width="600" height="290" dir="ltr" aria-label="مسقط الحفر والردم"></canvas><div id="cfStats"></div><small id="cfInfo"></small> </div> <small id="cfStorage">المناطق بتتحفظ في المتصفح على نفس الجهاز.</small></section>
+<section id="pageMeasure" class="uiPage" data-title="الأدوات الهندسية" dir="rtl" hidden> <div class="meHeader"><b id="meDate"></b><span>شبكة السيرفاي</span></div> <div id="meTools"></div> <div id="meResult">  <b id="meTitle"></b><div id="meValues"></div>  <div id="meHint" role="status"></div> </div> <div class="meControls"><button id="meFinish" hidden>إنهاء</button><button id="meUndo">تراجع</button><button id="meCancel">إيقاف</button></div> <div class="meHeader"><b id="meCount"></b><button id="meShow">إخفاء</button><button id="meClear">مسح الكل</button></div> <div id="meList"></div> <small>القياسات تخص السطح المختار وتفضل موجودة لحد ما تعيد تحميل الصفحة. المنسوب محسوب من الشبكة حتى لو اختلف عن علامة القمة.</small></section><section class="uiPage" id="pageSections" data-title="القطاعات الهندسية" dir="rtl" hidden> <div class="xsRow"><button id="xsStraight">قطاع بين نقطتين</button><button id="xsBent">مسار منكسر</button></div> <small>حدد المسار على الأرض من A إلى B. القطاع بيقارن رفع ١ أغسطس و١٠ ديسمبر ٢٠٢٦ على نفس المسار.</small> <section class="xsBlock">  <b>قطاع أفقي</b>  <div class="xsRow"><label>المنسوب (م)<input id="xsHeight" type="number" value="400" step="any" dir="ltr"></label><label>السيرفاي<select id="xsDate" dir="ltr"><option value="b">17/12/2026</option><option value="a">01/08/2026</option></select></label></div>  <button id="xsLevel">إظهار حدود المسطح</button>  <small>المساحة الأفقية لكل المناطق عند المنسوب المختار أو أعلى منه داخل الرفع.</small> </section> <b>القطاعات المحفوظة</b> <div id="xsList"></div> <small id="xsNote" role="status"></small></section><section id="pageEarth" class="uiPage" data-title="الحفر والردم" hidden dir="rtl"> <label>طريقة المقارنة<select id="cfType"><option value="survey">رفع أغسطس ← رفع ديسمبر</option><option value="level">سيرفاي مع منسوب ثابت</option><option value="design">سيرفاي مع تصميم مقترح</option></select></label> <div id="cfInputs"> <label id="cfBaseBox" hidden>الرفع المرجعي<select id="cfBase" dir="ltr"><option value="now">17/12/2026</option><option value="old">01/08/2026</option></select></label> <label id="cfLevelBox" hidden>المنسوب (م)<input id="cfH" dir="ltr" type="number" step="any" value="400"></label> <label id="cfDesignBox" hidden>التصميم<select id="cfDesign" dir="ltr"><option value="angle18-600">600 m • 18°</option><option value="angle18-700">700 m • 18°</option><option value="angle18-1000">1000 m • 18°</option><option value="target600">600 m • 23°</option><option value="target700">700 m • 23°</option><option value="target1000">1000 m • 23°</option></select></label> </div> <small id="cfHelp"></small> <div class="cfRow"><label>منطقة الحساب<select id="cfZone"></select></label><button id="cfNew">رسم حدود</button></div> <div id="cfEdit" hidden><input id="cfName" maxlength="50" aria-label="اسم المنطقة"><button id="cfRename">تسمية</button><button id="cfRemove">حذف</button></div> <button id="cfRun">احسب الكميات</button> <div id="cfStatus" role="status"></div> <div id="cfResult" hidden>  <div id="cfTotals"></div>  <div id="cfLegend"><span>حفر</span><i></i><span>ردم</span></div>  <div class="cfRow"><button id="cfToggle">إخفاء التحليل</button><label>الشفافية<input type="range" min="0" max="100" value="25" id="cfAlpha"></label></div>  <div class="cfRow"><button id="cfExcel">Excel ↓</button><button id="cfDXF">DXF ↓</button></div>  <canvas id="cfPlan" width="600" height="290" dir="ltr" aria-label="مسقط الحفر والردم"></canvas><div id="cfStats"></div><small id="cfInfo"></small> </div> <small id="cfStorage">المناطق بتتحفظ في المتصفح على نفس الجهاز.</small></section>
 
 
 
@@ -538,7 +538,7 @@
     <h3>مصدر البيانات</h3>
     <table>
       <tr><td>السرفاي القديم (Existing)</td><td>01/08/2026</td></tr>
-      <tr><td>السرفاي الحالي (Current)</td><td>10/12/2026</td></tr>
+      <tr><td>السرفاي الحالي (Current)</td><td>17/12/2026</td></tr>
     </table>
 
     <h3>المناسيب</h3>
@@ -1955,7 +1955,7 @@ function applyStraightConveyorMembers(config,groundAt){
  for(const c of config.crossings||[]){c.topBase=config.routes[c.top].smoothBase[c.topSample];c.bottomBase=config.routes[c.bottom].smoothBase[c.bottomSample];c.actualClearance=c.topBase+.4-c.bottomBase-2.95;}
 }
 
-const operationsGroup=new THREE.Group();operationsGroup.name='Operations | 10.12.2026';
+const operationsGroup=new THREE.Group();operationsGroup.name='Operations | 17.12.2026';
 scene.add(operationsGroup);operationsGroup.visible=false;
 let operationsRevision=0,operationsLift=true,operationsXray=false;document.getElementById('ayaClayToggle').addEventListener('change',e=>{sandUniforms.ayaFanOn.value=e.target.checked?1:0;operationsRevision++;});document.getElementById('kochClayToggle').addEventListener('change',e=>{sandUniforms.kochFanOn.value=e.target.checked?1:0;operationsRevision++;});document.getElementById('ayaRampTint').addEventListener('change',e=>{sandUniforms.ayaCrestOn.value=e.target.checked?1:0;operationsRevision++;});
 const operationsLayers=new Map(),operationsMaterials=[];
@@ -2861,7 +2861,7 @@ const pe=id=>document.getElementById(id);
 const scenes=[
  ['المشروع من أعلى','نظرة عامة على الموقع وحدود الدفان.','current',.3,.35,1],
  ['الرفع السابق','حالة الموقع بتاريخ 01/08/2026.','existing',.65,.9,.78],
- ['الرفع الحالي','حالة الموقع بتاريخ 10/12/2026.','current',.65,.9,.78],
+ ['الرفع الحالي','حالة الموقع بتاريخ 17/12/2026.','current',.65,.9,.78],
  ['الدفان والإزالة','البني زيادة منسوب، والأزرق انخفاض منسوب. الألوان تصف الفرق بين الرفعين.','diff',.65,.9,.78],
  ['قبل وبعد','حرّك الفاصل لمقارنة السطحين من نفس الكاميرا.','compare',.65,.9,.78]
 ];
@@ -6545,7 +6545,7 @@ const meOverlay=(()=>{
   line:['مسار',0,'M3 18 9 6l6 9 6-10M2 17h3v3H2zM19 3h3v3h-3z'],
   area:['مساحة',0,'M4 7l11-4 6 9-6 9-11-3zM7 10v5l6 2']
  };
- const books={current:[],existing:[],diff:[]},names={current:'10/12/2026',existing:'01/08/2026',diff:'المشترك · 10/12/2026'};
+ const books={current:[],existing:[],diff:[]},names={current:'17/12/2026',existing:'01/08/2026',diff:'المشترك · 17/12/2026'};
  let key=mode,tool='',pts=[],selected=null,visible=true,down=null,serial=0,paused=false;
  const book=()=>books[key],open=()=>!page.hidden&&!panel.classList.contains('collapsed'),blocked=()=>present.split||present.active||!!routeVideo.saved;
  const fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),met=n=>fmt(n)+' m';
@@ -6866,7 +6866,7 @@ const xsShapes=(()=>{
   const p=item.level,{xmin,xmax,ymin,ymax}=p;
   const r=Math.min((W-40)/((xmax-xmin)*dx),(H-55)/((ymax-ymin)*dy));
   const X=i=>W/2+(i-(xmin+xmax)/2)*r*dx,Y=j=>H/2+2-(j-(ymin+ymax)/2)*r*dy;
-  text('H '+fmt(p.H)+' m   ·   '+(item.date==='a'?'01/08/2026':'10/12/2026'),12,13,amber,compact?11:14);
+  text('H '+fmt(p.H)+' m   ·   '+(item.date==='a'?'01/08/2026':'17/12/2026'),12,13,amber,compact?11:14);
   text('N ↑',W-12,15,light,12,'right');
   ctx.fillStyle='#397b6b';
   ctx.beginPath();
@@ -7424,12 +7424,12 @@ const cfTool=(()=>{
   reset();list(Number($('Zone').value));
   const t=$('Type').value;
   $('BaseBox').hidden=t==='survey';$('Inputs').hidden=t==='survey';$('LevelBox').hidden=t!=='level';$('DesignBox').hidden=t!=='design';
-  $('Help').textContent=t==='survey'?'التغير من 01/08/2026 إلى 10/12/2026 داخل التغطية المشتركة فقط.':t==='level'?'الهدف سطح أفقي ثابت. اختار حدود التل لتجنب حساب رفع الصحراء المحيطة كلها.':'ميل الرامب حسب المقترح. الحساب تقديري داخل خلايا التصميم المكتملة على شبكة السيرفاي.';
+  $('Help').textContent=t==='survey'?'التغير من 01/08/2026 إلى 17/12/2026 داخل التغطية المشتركة فقط.':t==='level'?'الهدف سطح أفقي ثابت. اختار حدود التل لتجنب حساب رفع الصحراء المحيطة كلها.':'ميل الرامب حسب المقترح. الحساب تقديري داخل خلايا التصميم المكتملة على شبكة السيرفاي.';
   draw();
  }
  function options(){
   const type=$('Type').value,base=$('Base').value,H=$('H').valueAsNumber,key=$('Design').value;
-  const date=base==='old'?'01/08/2026':'10/12/2026',label=type==='survey'?'01/08/2026 → 10/12/2026':date+' → '+(type==='level'?H+' m':$('Design').selectedOptions[0].textContent);
+  const date=base==='old'?'01/08/2026':'17/12/2026',label=type==='survey'?'01/08/2026 → 17/12/2026':date+' → '+(type==='level'?H+' m':$('Design').selectedOptions[0].textContent);
   return {type,base,H,key,label,points:zone()?.points||[],name:zone()?.name||'كامل النطاق'};
  }
  const sourceMode=o=>o.type!=='survey'&&o.base==='old'?'existing':'current';
@@ -7853,7 +7853,7 @@ animate();
 <script src="assets/line06-data.js"></script>
 <script src="assets/koch6-data.js?v=20261210-ops2"></script>
 <script src="assets/road-bridges-data.js"></script><script src="assets/dunes.js"></script><script src="assets/road-finish.js"></script>
-<script src="assets/payload.js?v=20261210-aya3-3m-portal"></script>
+<script src="assets/payload-2026-12-17.js?v=20261217-survey"></script>
 <script type="application/octet-stream" id="line06-data"></script><script type="application/octet-stream" id="koch6-data"></script><aside id="stageFillCards" aria-live="polite" aria-label="كمية الدفان للمراحل" hidden></aside><script type="application/octet-stream" id="road-bridges-data"></script><button id="routeVideoStopOverlay" type="button" hidden style="position:fixed;z-index:100;top:18px;right:18px;background:#7a3027;color:white;border:1px solid #e5b294;border-radius:8px;padding:12px 18px">إيقاف وحفظ الفيديو — Esc</button><script type="application/octet-stream" id="proposal-data-target600"></script><script type="application/octet-stream" id="proposal-data-target700"></script><script type="application/octet-stream" id="proposal-data-target1000"></script><script type="application/octet-stream" id="proposal-data-angle18-700"></script><script type="application/octet-stream" id="proposal-data-angle18-1000"></script><script type="application/octet-stream" id="proposal-data-angle18-600"></script><script>
 // App layout v3: the rail opens one page at a time in the floating panel.
 (function(){
