@@ -17,7 +17,7 @@ mask[12]=0;assert(!pick(2.2,2.2));assert.equal(g.surface(sq).surface,null);
 mask[12]=1;buf.fill(100);buf[6]=105;
 eq(g.surface([[0,0],[1,0],[1,1],[0,1]].map(p=>pick(...p))).surface,(1+Math.sqrt(51))/2);
 console.log('geometry pass')
-const payload=JSON.parse(require('zlib').gunzipSync(Buffer.from(fs.readFileSync(path.join(__dirname,'../assets/payload.js'),'utf8').split('"')[3],'base64'))).survey;
+const payload=JSON.parse(require('zlib').gunzipSync(Buffer.from(fs.readFileSync(path.join(__dirname,'../assets/payload-2026-12-17.js'),'utf8').split('"')[3],'base64'))).survey;
 const {nx,ny,xmin,ymin,xmax,ymax,cx:CX,cy:CY}=payload.meta,dx=(xmax-xmin)/(nx-1),dy=(ymax-ymin)/(ny-1);
 const grids={};
 for(const k of ['Existing','Current']){

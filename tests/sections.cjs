@@ -15,7 +15,7 @@ eq(m.level(5,field([0,0,0,10])).area,.75);
 const hole=field(new Array(10).fill(4));hole.mask[2]=0;
 const partial=make(5,2,0,0,1,1,hole,field(new Array(10).fill(6))).profile([{x:0,y:0},{x:4,y:0}]);
 eq(partial.shared,2);eq(partial.fill,4);assert(partial.parts.some(p=>p.a===null));
-const payload=JSON.parse(require('zlib').gunzipSync(Buffer.from(fs.readFileSync(path.join(__dirname,'../assets/payload.js'),'utf8').split('"')[3],'base64'))).survey;
+const payload=JSON.parse(require('zlib').gunzipSync(Buffer.from(fs.readFileSync(path.join(__dirname,'../assets/payload-2026-12-17.js'),'utf8').split('"')[3],'base64'))).survey;
 const {nx:NX,ny:NY,xmin:XMIN,ymin:YMIN,xmax:XMAX,ymax:YMAX,cx:CX,cy:CY}=payload.meta,dx=(XMAX-XMIN)/(NX-1),dy=(YMAX-YMIN)/(NY-1);
 const survey=k=>({e:new Float32Array(Uint8Array.from(Buffer.from(payload['elev'+k],'base64')).buffer),mask:Buffer.from(payload['mask'+k],'base64')});
 const old=survey('Existing'),now=survey('Current');
@@ -45,14 +45,25 @@ const maskExisting=old.mask,elevExistingRaw=old.e,maskCurrent=now.mask,elevCurre
 const makeMeasureGrid=Function('THREE',text.slice(text.indexOf('function makeMeasureGrid('),text.indexOf('const meOverlay='))+';return makeMeasureGrid')(THREE);
 const script=text.slice(text.indexOf('function sectionGrid('),text.indexOf('\nfunction earthGrid(',text.indexOf('function sectionGrid(')));
 const init=()=>eval('(()=>{'+script+';return xsShapes})()');
+const N=NX*NY;
+const surveyArchive={async sectionGridFor(d){
+ const read=id=>{
+ if(id==='2026-12-17')return now;
+ const bytes=require('zlib').gunzipSync(Buffer.from(fs.readFileSync(path.join(__dirname,'../assets/surveys',id+'.js'),'utf8').split('"')[3],'base64'));
+ const unpack=Function(text.slice(text.indexOf('function unpackSurvey('),text.indexOf('function displaySurvey('))+';return unpackSurvey')();
+ return unpack(bytes,N);
+ };
+ return make(NX,NY,XMIN,YMIN,dx,dy,...d.map(read));
+}};
+mode='existing';
 const tick=init();
 function tap(x,y,drag=false){
  const ev={clientX:x,clientY:y,isPrimary:true,pointerId:1,button:0};events.pointerdown(ev);if(drag)events.pointermove({...ev,clientX:x+20});events.pointerup(ev);
 }
-ids.xsZoom.value='0';
-ids.xsStraight.click();tap(460,130,true);tap(480,130);tap(520,130);tick();
+document.getElementById('xsFrom').value='2026-01-01';document.getElementById('xsTo').value='2026-12-17';ids.xsZoom.value='0';
+ids.xsStraight.click();assert.equal(mode,'current');tap(460,130,true);tap(480,130);tap(520,130);tick();
 assert.equal(ids.xsList.children.length,1);assert(!ids.xsDock.hidden);
-ids.xsChart.onpointermove({clientX:500});assert(ids.xsRead.textContent.includes('01/08'));console.log(ids.xsRead.textContent);
+ids.xsChart.onpointermove({clientX:518.5});assert(ids.xsRead.textContent.includes('2026/01/01')&&ids.xsRead.textContent.includes('2026/12/17'));console.log(ids.xsRead.textContent);
 ids.xsZoom.value='2';ids.xsZoom.onchange();ids.xsExport.click();assert(exportOK);
 ids.xsBent.click();tap(400,130);tap(510,140);tap(480,125);ids.xsUndo.click();tap(570,128);ids.xsFinish.click();assert.equal(ids.xsList.children.length,2);
 document.getElementById('xsHeight').valueAsNumber=400;document.getElementById('xsDate').value='a';ids.xsLevel.click();assert.equal(mode,'existing');assert.equal(ids.xsList.children.length,3);
@@ -60,3 +71,28 @@ ids.xsPick.value='1';ids.xsPick.onchange();assert.equal(mode,'current');ids.xsCl
 ids.xsList.children[1].children[1].click();assert.equal(ids.xsList.children.length,2);
 console.log('sections PASS')
 
+
+
+;(async()=>{
+ const t2=init();
+ for(const type of ['line','poly']){
+  t2.start(type);tap(480,130);if(type==='poly')tap(500,120);tap(520,130);
+  if(type==='poly')ids.xsFinish.click();
+  const original=JSON.parse(storage)[0].points;
+  const count=ids.xsList.children.length;
+  ids.xsFrom.value='2026-11-12';ids.xsTo.value='2026-11-19';await ids.xsTo.onchange();
+  assert.equal(ids.xsList.children.length,count);
+  assert.deepStrictEqual(JSON.parse(storage)[0].points,original);
+  const g=await surveyArchive.sectionGridFor(['2026-11-12','2026-11-19']);
+  const p=g.profile(original),mid=g.station(p,p.length/2);
+  ids.xsChart.onpointermove({clientX:518.5});
+  console.log(type,ids.xsRead.textContent);
+  assert(ids.xsRead.textContent.includes(mid.a.toFixed(2)+' m')&&ids.xsRead.textContent.includes(mid.b.toFixed(2)+' m'));
+  assert.equal(mode,'current');
+  ids.xsTo.value=ids.xsFrom.value;await ids.xsTo.onchange();assert.equal(ids.xsTo.value,'2026-11-19');
+  ids.xsFrom.value='2026-01-01';ids.xsTo.value='2026-12-17';await ids.xsFrom.onchange();
+  assert.deepStrictEqual(JSON.parse(storage)[0].points,original);
+  ids.xsClose.click();
+ }
+ console.log('Date switching PASS');
+})().catch(e=>{console.error(e);process.exitCode=1});

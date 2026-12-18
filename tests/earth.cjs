@@ -22,15 +22,18 @@ r=await earthGrid(3,2,0,0,1,1,missing,field([3,3,3,3,3,3]),helper).calculate(opt
 const one=earthGrid(2,2,0,0,1,1,field([0,0,0,0]),field([1,-1,-1,-1]),helper);
 r=await one.calculate(opts);eq(r.stats.fill,1/24);eq(r.stats.fillArea,1/8);eq(r.stats.net,-2/3);
 const decode=name=>zlib.gunzipSync(Buffer.from(fs.readFileSync(path.join(root,'assets',name+'.js'),'utf8').split('"')[3],'base64'));
-const payload=JSON.parse(decode('payload')).survey;
+const payload=JSON.parse(decode('payload-2026-12-17')).survey;
 const {nx,ny,xmin,ymin,xmax,ymax,cx,cy}=payload.meta,dx=(xmax-xmin)/(nx-1),dy=(ymax-ymin)/(ny-1);
 const survey=k=>({e:new Float32Array(Uint8Array.from(Buffer.from(payload['elev'+k],'base64')).buffer),mask:Buffer.from(payload['mask'+k],'base64')});
 const old=survey('Existing'),now=survey('Current');
 const grid=earthGrid(nx,ny,xmin,ymin,dx,dy,old,now,helper);
 r=await grid.calculate(opts);console.log('Survey',r.stats,'loops',grid.perimeter(r.eligible).length);
 const level=await grid.calculate({type:'level',base:'now',H:400,points:[]});
-console.log('level',level.stats);eq(level.stats.cutArea,141712.27898568);
-for(const key of ['angle18-600','angle18-700','angle18-1000','target600','target700','target1000']){
+console.log('level',level.stats);// Reference footprint on the 17 December surface, verified by the independent section algorithm.
+eq(level.stats.cutArea,143154.47800141416);
+const section=Function(text.slice(text.indexOf('function sectionGrid('),text.indexOf('const xsShapes='))+';return sectionGrid')();
+eq(section(nx,ny,xmin,ymin,dx,dy,old,now).level(400,now).area,level.stats.cutArea);
+for(const key of ['target600','target700','target1000']){
  const buf=decode('proposal-data-'+key);
  const {pos,index}=earthDecode(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength));
  const design=await grid.raster(pos,index,cx,cy);

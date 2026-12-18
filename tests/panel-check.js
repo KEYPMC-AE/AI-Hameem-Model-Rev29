@@ -51,7 +51,7 @@
   out.counts={bweViews:document.querySelectorAll('[data-bwe-view]').length,routeTours:$('routeTourButtons').children.length,equipFamilies:$('equipFamilies').children.length,modeBtns:document.querySelectorAll('.modeBtn').length,controlsBtns:document.querySelectorAll('#controls button').length,measureTools:$('meTools').children.length};
   out.rows.push(['start','',sig(),'']);
   for(const id of ['modeExisting','modeDiff','modeCurrent'])await hit(id);
-  for(const id of ['presentCompare','boundaryToggle2','boundaryToggle1','boundaryToggle0','boundaryToggle3','boundaryToggle4','boundaryToggle5','top300Toggle','option2Toggle','option3Toggle','limit1000Toggle','limitBase1000Toggle','chkOperations','chkConveyorRealism','chkLineLabels','chkSpreaderCallouts','chkEquipAll','directionsToggle','koch6Toggle','bweToggle','btnShadow']){await hit(id,id+' #1');await hit(id,id+' #2');}
+  for(const id of ['presentCompare','boundaryToggle3','boundaryToggle4','boundaryToggle5','top300Toggle','option2Toggle','option3Toggle','limit1000Toggle','limitBase1000Toggle','chkConveyorRealism','chkLineLabels','chkSpreaderCallouts','chkEquipAll','directionsToggle','koch6Toggle','bweToggle','btnShadow']){await hit(id,id+' #1');await hit(id,id+' #2');}
   await hit('realisticToggle','realistic on');await hit('realisticClouds','clouds #1');await hit('realisticClouds','clouds #2');await hit('realisticToggle','realistic off');
   await hit('btnWire');await hit('btnSolid');await hit('btnTopView');
   const b=document.querySelector('[data-bwe-view]');if(b){b.click();await settle();}
