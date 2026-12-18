@@ -2980,7 +2980,7 @@ function presentationRender(){
  if(!present.split){renderer.render(scene,camera);return;}
  const width=window.innerWidth,height=window.innerHeight,x=Math.round(width*present.ratio);
  // Suppress operational overlays for both dates; restore their exact visibility afterwards.
- const hidden=scene.children.filter(o=>o!==terrain&&o!==present.oldMesh&&!o.isLight&&!o.isCamera);
+  const hidden=scene.children.filter(o=>o.visible&&o!==terrain&&o!==present.oldMesh&&o!==siteSky&&o!==realistic.sky&&o!==desert&&o!==oldProjectRoad.group&&!o.isLight&&!o.isCamera);
  const visibility=hidden.map(o=>o.visible),receive=terrain.receiveShadow;
  hidden.forEach(o=>o.visible=false);terrain.receiveShadow=false;
  try{
@@ -3200,11 +3200,11 @@ const realistic=(()=>{
   }
   function tick(now){
     const enabled=pe('realisticToggle').checked;
-    const active=enabled&&mode==='current'&&!present.split;
+    const active=enabled&&mode!=='diff';
     const key=active?pe('realisticLight').value:'off';
     const settings=pe('realisticSettings');if(settings.hidden===enabled)settings.hidden=!enabled;
     if(key!==state.preset)change(key);
-    updateWorkLights(key==='night');
+    updateWorkLights(key==='night'&&mode==='current'&&!present.split);
     if(!active)return;
     const dust=Number(pe('dustLevel').value)/100;
     const clouds=pe('realisticClouds').checked?1:0;
@@ -6257,7 +6257,7 @@ function buildDesert(){
  }
  // Camera clearance only; never feed illustrative heights back into engineering queries.
  duneHeightAt=(x,z)=>{
-  if(!desert.visible||mode!=='current'||present.split)return -Infinity;
+  if(!desert.visible)return -Infinity;
   if(x>XMIN-CX+250&&x<XMAX-CX-250&&z>CY-YMAX+250&&z<CY-YMIN-250)return -Infinity;
   for(const {bb,start,end} of chunks){
    if(x<bb.min.x||x>bb.max.x||z<bb.min.z||z>bb.max.z)continue;
@@ -6274,13 +6274,41 @@ function buildDesert(){
  };
  desert.userData={base:datum,triangles:faces,tiles:parts,illustrative:true};desertBuilt=true;
 }
+let oldProjectRoad=null;
+function renderBareSurvey(render){
+ // Hide all site layers, including any loaded after startup, only during this pass.
+ const keep=new Set([terrain,present.oldMesh,siteSky,realistic.sky,desert,oldProjectRoad.group]);
+ const off=scene.children.filter(o=>o.visible&&!keep.has(o)&&!o.isLight&&!o.isCamera);
+ const wire=wireMesh.visible,road=oldProjectRoad.group.visible,work=sandUniforms.workMode.value;
+ const palette=sandUniforms.siteClassMap.value;
+ try{
+  for(const o of off)o.visible=false;
+  wireMesh.visible=false;
+  oldProjectRoad.group.visible=true;
+  sandUniforms.workMode.value=0;
+  sandUniforms.siteClassMap.value=siteClass.existing();
+  return render();
+ }finally{
+  for(const o of off)o.visible=true;
+  oldProjectRoad.group.visible=road;
+  wireMesh.visible=wire;
+  sandUniforms.workMode.value=work;
+  sandUniforms.siteClassMap.value=palette;
+ }
+}
 {
  const realismRender=presentationRender;
  presentationRender=function(){
-  const want=!!(realistic.state.active&&!present.split);
+  const want=realistic.state.active||mode==='existing'||present.split;
   if(want&&!desertBuilt)buildDesert();
   desert.visible=want;
-  return realismRender.apply(this,arguments);
+  if(mode!=='existing'&&!present.split)return realismRender.apply(this,arguments);
+  if(!oldProjectRoad){
+   oldProjectRoad=createSurveyRoad();
+   oldProjectRoad.fit(januaryDisplay);
+   scene.add(oldProjectRoad.group);
+  }
+  return renderBareSurvey(()=>realismRender.apply(this,arguments));
  };
 }
 
@@ -7935,6 +7963,50 @@ const renderMeter=(()=>{
   return {sample};
 })();
 const HISTORY_DATES=["2026-01-01", "2026-01-15", "2026-01-22", "2026-01-29", "2026-02-12", "2026-02-19", "2026-02-26", "2026-03-04", "2026-03-12", "2026-03-26", "2026-04-02", "2026-04-09", "2026-04-16", "2026-04-30", "2026-05-07", "2026-05-14", "2026-05-21", "2026-06-04", "2026-06-11", "2026-06-18", "2026-06-25", "2026-07-02", "2026-07-09", "2026-07-16", "2026-07-23", "2026-07-30", "2026-08-01", "2026-08-06", "2026-08-13", "2026-08-20", "2026-08-27", "2026-09-03", "2026-09-10", "2026-09-17", "2026-09-24", "2026-10-01", "2026-10-08", "2026-10-15", "2026-10-22", "2026-10-29", "2026-11-05", "2026-11-12", "2026-11-19", "2026-11-26", "2026-12-10", "2026-12-17"];
+// Only asphalt and gravel. The operating deck, bridge ramps and CAD lines stay in the live scene.
+function createSurveyRoad(phase){
+ const group=new THREE.Group();group.name='Survey project road';group.visible=!!phase;
+ const mat=phase?asphaltMaterial.clone():asphaltMaterial;
+ if(phase){
+  mat.uniforms={...asphaltMaterial.uniforms,roadPhase:phase};
+  mat.vertexShader='attribute float roadEnd; uniform float roadPhase; '+mat.vertexShader.replace(
+   'vec4(position,1.)','vec4(position.x,mix(position.y,roadEnd,roadPhase),position.z,1.)');
+ }
+ const x0=gx(0),z0=gy(0),dx=gx(1)-x0,dz=gy(1)-z0;
+ const parts=[];
+ for(const source of finalCadRoadGroup.children){
+  if(!source.isMesh||source.material!==asphaltMaterial||!source.geometry.attributes.position.count)continue;
+  const g=source.geometry.clone(),p=g.attributes.position,original=source.geometry.attributes.position;
+  const m=new THREE.Mesh(g,mat);m.renderOrder=source.renderOrder;m.frustumCulled=false;
+  group.add(m);
+  const end=phase?new THREE.BufferAttribute(new Float32Array(p.count),1):null;
+  if(end)g.setAttribute('roadEnd',end);
+  const keys=new Int32Array(p.count),us=new Float32Array(p.count),vs=new Float32Array(p.count);
+  for(let i=0;i<p.count;i++){
+   const x=(p.getX(i)-x0)/dx,y=(p.getZ(i)-z0)/dz,col=Math.floor(x),row=Math.floor(y),k=row*NX+col;
+   keys[i]=col>=0&&row>=0&&col<NX-1&&row<NY-1&&maskCurrent[k]&&maskCurrent[k+1]&&maskCurrent[k+NX]&&maskCurrent[k+NX+1]?k:-1;
+   us[i]=x-col;vs[i]=y-row;
+  }
+  parts.push({g,p,end,original,keys,us,vs,verge:source.renderOrder===13});
+ }
+ function fit(a,b){
+  const stride=b?3:1;
+  for(const {g,p,end,original,keys,us,vs,verge} of parts){
+   for(let i=0;i<p.count;i++){
+    const k=keys[i],u=us[i],v=vs[i],reverse=u+v>1;
+    const base=(reverse?k+NX+1:k)*stride,step=reverse?-stride:stride;
+    const x=reverse?1-u:u,y=reverse?1-v:v;
+    const lift=verge&&g.attributes.edgeMetres.getX(i)===1 ? .12 : .48;
+    const n=base+(b?1:0);
+    p.setY(i,k<0?original.getY(i):a[n]*(1-x-y)+a[n+step]*x+a[n+NX*step]*y+lift);
+    if(end)end.setX(i,k<0?original.getY(i):b[base]*(1-x-y)+b[base+step]*x+b[base+NX*step]*y+lift);
+   }
+   p.needsUpdate=true;if(end)end.needsUpdate=true;
+  }
+ }
+ return {group,fit,dispose(){for(const part of parts)part.g.dispose();if(phase)mat.dispose()}};
+}
+
  function unpackSurvey(bytes,n){
    const start=Math.ceil(n/8),count=(bytes.length-start)/4;
    if(!Number.isInteger(count)||count<1||count>n)throw Error('Invalid grid length');
@@ -8205,6 +8277,7 @@ function createSurveyHistory(){
   }
   heights.needsUpdate=true;
  }
+ let surveyRoad=null;
  function addLandscape(){
   backdrop=new THREE.Group();
   const sky=(realistic.state.active?realistic.sky:siteSky).clone(false);
@@ -8212,6 +8285,9 @@ function createSurveyHistory(){
   if(!desertBuilt)buildDesert();
   const rim=desert.clone(true);rim.visible=true;
   backdrop.add(rim);
+  surveyRoad=createSurveyRoad(mesh.material.uniforms.phase);
+  surveyRoad.fit(display.pos,display.values);
+  backdrop.add(surveyRoad.group);
   const key=new THREE.DirectionalLight(sun.color,sun.intensity);
   key.position.copy(siteSunDirection);key.target.position.set(0,0,0);
   backdrop.add(key,key.target,hemisphere.clone(false),fill.clone(false));
@@ -8246,7 +8322,7 @@ function createSurveyHistory(){
   if(display.pos!==state.grid.pos||display.values!==state.grid.values)refresh();
  }
  function refresh(){
-  mesh.geometry.attributes.position.needsUpdate=true;  updateLightingGrid(display);
+  mesh.geometry.attributes.position.needsUpdate=true;  updateLightingGrid(display); surveyRoad?.fit(display.pos,display.values);
   mesh.geometry.attributes.historyValue.needsUpdate=true;
   revision++;
  }
@@ -8478,6 +8554,7 @@ function createSurveyHistory(){
  }
 
  function release(){
+  surveyRoad?.dispose();surveyRoad=null;
   if(heights){heights.dispose();heights=null;}backdrop=null;  if(crest){crest.geometry.dispose();sceneHistory.remove(crest);crest=null;crestKey='';}
   if(mesh){mesh.geometry.dispose();mesh.material.dispose();sceneHistory.remove(mesh);}
   display=null;  mesh=sceneHistory=state.grid=null;
@@ -8577,7 +8654,7 @@ function createSurveyHistory(){
    xsShapes.dismiss();
    if(!pe('cfDraw').hidden)pe('cfStop').click();
    if(!pe('ui').classList.contains('collapsed'))pe('uiToggle').click();
-   pe('presentEnd').click();stopRouteTour();finishPointerMotion();wheelGoal=null;
+   pe('presentEnd').click();stopRouteTour();finishPointerMotion();wheelGoal=null; realistic.tick(performance.now());
    saved={theta,phi,radius,target:target.clone()};
    state.open=true;document.body.classList.add('historyOpen');panel.hidden=false;
    if(aSelect.value===bSelect.value){aSelect.value=ids[0];bSelect.value=ids.at(-1);}center();return apply();
